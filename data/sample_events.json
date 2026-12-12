@@ -1,0 +1,30 @@
+{
+  "request": {
+    "website": "https://juniperstreetcoffee.example",
+    "business_type": "coffee shop",
+    "neighborhood": "East Austin",
+    "city": "Austin",
+    "voice": {
+      "tone_words": [
+        "warm",
+        "neighborly",
+        "unhurried"
+      ],
+      "sample": "Pull up a chair. Rosa probably already knows your order.",
+      "never_say": [
+        "artisanal",
+        "best in town",
+        "passionate"
+      ],
+      "must_mention": [
+        "Rosa",
+        "since 2014",
+        "Manor Road"
+      ]
+    }
+  },
+  "events": [],
+  "pages_read": 0,
+  "summary": "Sample coming soon",
+  "source": "sample"
+}

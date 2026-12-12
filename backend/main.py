@@ -11,12 +11,17 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import analyzer, leads, tavily_pipeline
-from backend.models import AnalyzeRequest, AnalyzeResponse, FindCustomersRequest, FindCustomersResponse
+from backend import analyzer, events, leads, permits, tavily_pipeline
+from backend.models import (
+    AnalyzeRequest, AnalyzeResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
+    PermitsResponse,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_RUN = ROOT / "data" / "sample_run.json"
 SAMPLE_LEADS = ROOT / "data" / "sample_leads.json"
+SAMPLE_PERMITS = ROOT / "data" / "sample_permits.json"
+SAMPLE_EVENTS = ROOT / "data" / "sample_events.json"
 
 
 def _require_keys() -> None:
@@ -94,3 +99,25 @@ def find_customers(body: FindCustomersRequest) -> FindCustomersResponse:
     if not body.competitors:
         raise HTTPException(422, "No competitors yet. Run the analysis first.")
     return leads.find_customers(body.request, body.competitors)
+
+
+@app.get("/api/sample-permits", response_model=PermitsResponse)
+def sample_permits() -> PermitsResponse:
+    return PermitsResponse.model_validate(json.loads(SAMPLE_PERMITS.read_text()))
+
+
+@app.post("/api/permits", response_model=PermitsResponse)
+def find_permits(req: AnalyzeRequest) -> PermitsResponse:
+    _require_keys()
+    return permits.find_permits(req)
+
+
+@app.get("/api/sample-events", response_model=EventsResponse)
+def sample_events() -> EventsResponse:
+    return EventsResponse.model_validate(json.loads(SAMPLE_EVENTS.read_text()))
+
+
+@app.post("/api/events", response_model=EventsResponse)
+def find_events(req: AnalyzeRequest) -> EventsResponse:
+    _require_keys()
+    return events.find_events(req)

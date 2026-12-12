@@ -134,3 +134,49 @@ class FindCustomersResponse(BaseModel):
     summary: str                      # e.g. "3 of 5 competitors had readable reviews, 4 gaps verified"
     gaps: list[Gap]
     source: Literal["live", "cache", "sample"] = "live"
+
+
+# ---------- Compliance: permits (backend/permits.py) ----------
+
+class Permit(BaseModel):
+    name: str
+    issuer: str                       # e.g. "City of Austin Development Services"
+    why: str = ""                     # one plain sentence: why this business needs it
+    quote: str = ""                   # sentence copied exactly from the source page
+    source_url: str                   # must be a page we extracted (drop_unsourced)
+
+
+class PermitList(BaseModel):  # Claude output
+    permits: list[Permit]
+
+
+class PermitsResponse(BaseModel):
+    request: AnalyzeRequest
+    permits: list[Permit]
+    pages_read: int
+    summary: str                      # e.g. "5 permits found on 3 official pages"
+    source: Literal["live", "cache", "sample"] = "live"
+
+
+# ---------- Community Events (backend/events.py) ----------
+
+class CommunityEvent(BaseModel):
+    name: str
+    date: str = ""                    # as printed on the page; "" if none
+    place: str = ""
+    why: str = ""                     # why it fits this business
+    idea: str = ""                    # one concrete action: sponsor, pop-up, partner...
+    quote: str = ""                   # sentence copied exactly from the source page
+    source_url: str
+
+
+class EventList(BaseModel):  # Claude output
+    events: list[CommunityEvent]
+
+
+class EventsResponse(BaseModel):
+    request: AnalyzeRequest
+    events: list[CommunityEvent]
+    pages_read: int
+    summary: str
+    source: Literal["live", "cache", "sample"] = "live"

@@ -60,3 +60,25 @@ export interface FindCustomersResponse {
   gaps: Gap[];
   source: "live" | "cache" | "sample";
 }
+
+// ---------- Compliance ----------
+export interface Permit { name: string; issuer: string; why: string; quote: string; source_url: string }
+export interface PermitsResponse {
+  request: AnalyzeRequest;
+  permits: Permit[];
+  pages_read: number;
+  summary: string;
+  source: "live" | "cache" | "sample";
+}
+
+// ---------- Community Events ----------
+export interface CommunityEvent {
+  name: string; date: string; place: string; why: string; idea: string; quote: string; source_url: string;
+}
+export interface EventsResponse {
+  request: AnalyzeRequest;
+  events: CommunityEvent[];
+  pages_read: number;
+  summary: string;
+  source: "live" | "cache" | "sample";
+}

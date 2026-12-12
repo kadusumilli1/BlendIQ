@@ -21,13 +21,13 @@ export const NAV: { section: string; items: NavItem[] }[] = [
       { id: "strategy", label: "Marketing Strategy", icon: "↗" },
       { id: "social", label: "Social Media Studio", icon: "▣", soon: true },
       { id: "calendar", label: "Content Calendar", icon: "▤" },
-      { id: "events", label: "Community Events", icon: "◇", soon: true },
+      { id: "events", label: "Community Events", icon: "◇" },
     ],
   },
   {
     section: "Manage",
     items: [
-      { id: "compliance", label: "Compliance", icon: "✓", soon: true },
+      { id: "compliance", label: "Compliance", icon: "✓" },
       { id: "assistant", label: "AI Assistant", icon: "✧", soon: true },
       { id: "settings", label: "Business & voice", icon: "⚙" },
     ],

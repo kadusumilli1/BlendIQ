@@ -1,6 +1,10 @@
-import type { AnalyzeRequest, AnalyzeResponse, Competitor, FindCustomersResponse } from "./types";
+import type {
+  AnalyzeRequest, AnalyzeResponse, Competitor, EventsResponse, FindCustomersResponse, PermitsResponse,
+} from "./types";
 import bundledSample from "../../data/sample_run.json";
 import bundledLeads from "../../data/sample_leads.json";
+import bundledPermits from "../../data/sample_permits.json";
+import bundledEvents from "../../data/sample_events.json";
 
 export async function analyze(req: AnalyzeRequest): Promise<AnalyzeResponse> {
   const res = await fetch("/api/analyze", {
@@ -57,3 +61,27 @@ export async function loadSampleLeads(): Promise<FindCustomersResponse> {
   }
   return bundledLeads as FindCustomersResponse;
 }
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.detail ?? `Request failed (${res.status})`);
+  }
+  return res.json();
+}
+
+async function sampleOr<T>(path: string, bundled: unknown): Promise<T> {
+  try {
+    const res = await fetch(path);
+    if (res.ok) return await res.json();
+  } catch {
+    // backend down: fall through to the bundled copy
+  }
+  return bundled as T;
+}
+
+export const findPermits = (req: AnalyzeRequest) => postJson<PermitsResponse>("/api/permits", req);
+export const loadSamplePermits = () => sampleOr<PermitsResponse>("/api/sample-permits", bundledPermits);
+export const findEvents = (req: AnalyzeRequest) => postJson<EventsResponse>("/api/events", req);
+export const loadSampleEvents = () => sampleOr<EventsResponse>("/api/sample-events", bundledEvents);

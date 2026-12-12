@@ -6,15 +6,9 @@ City of Austin permits panel:
 3. Claude lists permits the business likely needs: name, issuer, exact source URL.
 4. Code drops any permit whose source_url is not one of the extracted pages (drop_unsourced).
 """
-from pydantic import BaseModel
+from backend.models import AnalyzeRequest, Permit, PermitsResponse
 
 ALLOWED_DOMAINS = ["austintexas.gov", "texas.gov", "tabc.texas.gov", "dshs.texas.gov", "comptroller.texas.gov"]
-
-
-class Permit(BaseModel):
-    name: str
-    issuer: str
-    source_url: str
 
 
 def drop_unsourced(permits: list[Permit], extracted_urls: list[str]) -> list[Permit]:
@@ -23,6 +17,6 @@ def drop_unsourced(permits: list[Permit], extracted_urls: list[str]) -> list[Per
     return [p for p in permits if p.source_url.rstrip("/") in allowed]
 
 
-def find_permits(business_type: str, city: str = "Austin") -> list[Permit]:
-    """TODO(stretch): search(include_domains=ALLOWED_DOMAINS) -> extract top 3 -> ask_json -> drop_unsourced."""
-    raise NotImplementedError("Permits panel is a post-1:45 PM stretch goal")
+def find_permits(req: AnalyzeRequest) -> PermitsResponse:
+    """TODO: search(include_domains=ALLOWED_DOMAINS) -> extract top 3 -> ask_json(PermitList) -> drop_unsourced."""
+    raise NotImplementedError("Compliance search is being built")

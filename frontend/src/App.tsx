@@ -13,6 +13,8 @@ import ScoreBanner from "./components/ScoreBanner";
 import SharedLines from "./components/SharedLines";
 import Rewrites from "./components/Rewrites";
 import FindCustomers from "./components/FindCustomers";
+import Compliance from "./components/Compliance";
+import CommunityEvents from "./components/CommunityEvents";
 import { CalendarPage, ComingSoon, CompetitorsPage } from "./components/Pages";
 
 function greeting(d = new Date()) {
@@ -103,6 +105,8 @@ export default function App() {
       case "intel": return <><ScoreBanner result={r} /><SharedLines shared={r.shared} ownerUrl={req.website} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
       case "customers": return <FindCustomers key={leadsKey(r)} run={r} />;
+      case "compliance": return <Compliance key={req.website + req.city} run={r} />;
+      case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
       case "calendar": return <CalendarPage result={r} />;
       case "settings":
