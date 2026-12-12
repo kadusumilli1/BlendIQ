@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# BlendIQ
+.env.*
+!.env.example
+cache/
+node_modules/
+frontend/dist/
+.DS_Store
+*.tsbuildinfo

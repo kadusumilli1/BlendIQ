@@ -1,0 +1,89 @@
+{
+  "request": {
+    "website": "https://juniperstreetcoffee.example",
+    "business_type": "coffee shop",
+    "neighborhood": "East Austin",
+    "city": "Austin",
+    "voice": {
+      "tone_words": ["warm", "neighborly", "unhurried"],
+      "sample": "Pull up a chair. Rosa probably already knows your order.",
+      "never_say": ["artisanal", "best in town", "passionate"],
+      "must_mention": ["Rosa", "since 2014", "Manor Road"]
+    }
+  },
+  "competitors": [
+    {"name": "Bluebonnet Bean Co.", "url": "https://bluebonnetbean.example"},
+    {"name": "Cesar Chavez Coffee House", "url": "https://chavezcoffeehouse.example"},
+    {"name": "Grackle & Grind", "url": "https://grackleandgrind.example"},
+    {"name": "Pecan Street Roasters", "url": "https://pecanstreetroasters.example"},
+    {"name": "Twelfth Street Espresso", "url": "https://twelfthstreetespresso.example"}
+  ],
+  "read_status": {
+    "owner_read": true,
+    "competitors_total": 5,
+    "competitors_read": 4,
+    "thin_or_skipped": 1,
+    "summary": "4 of 5 competitors read, 1 thin or skipped"
+  },
+  "owner_sentence_count": 10,
+  "score": 40,
+  "shared": [
+    {
+      "owner_line": "We are passionate about serving the best coffee in Austin.",
+      "matches": [
+        {"competitor": "Bluebonnet Bean Co.", "line": "We're passionate about bringing Austin the best cup of coffee.", "url": "https://bluebonnetbean.example"},
+        {"competitor": "Grackle & Grind", "line": "Our team is passionate about great coffee.", "url": "https://grackleandgrind.example"}
+      ]
+    },
+    {
+      "owner_line": "Our beans are ethically sourced and roasted in small batches.",
+      "matches": [
+        {"competitor": "Pecan Street Roasters", "line": "Every bean is ethically sourced and small-batch roasted.", "url": "https://pecanstreetroasters.example"}
+      ]
+    },
+    {
+      "owner_line": "Come for the coffee, stay for the cozy atmosphere.",
+      "matches": [
+        {"competitor": "Cesar Chavez Coffee House", "line": "Come for the coffee, stay for the vibes.", "url": "https://chavezcoffeehouse.example"},
+        {"competitor": "Grackle & Grind", "line": "A cozy atmosphere to work, meet, or unwind.", "url": "https://grackleandgrind.example"}
+      ]
+    },
+    {
+      "owner_line": "We are proud to be a part of the East Austin community.",
+      "matches": [
+        {"competitor": "Bluebonnet Bean Co.", "line": "Proud to be part of the East Austin community.", "url": "https://bluebonnetbean.example"}
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "before": "We are passionate about serving the best coffee in Austin.",
+      "after": "Rosa has been pulling shots on Manor Road since 2014, and she still tastes every batch before it hits the bar.",
+      "fact_used": "Owner Rosa has run the Manor Road shop since 2014 and cups each batch.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {"no_never_say": true, "uses_must_mention": true}
+    },
+    {
+      "before": "Our beans are ethically sourced and roasted in small batches.",
+      "after": "Our beans come from one family farm in Huila, Colombia, and we roast them Tuesday mornings in a 12-pound roaster you can see from the counter.",
+      "fact_used": "Single-farm Huila beans, roasted Tuesdays in a visible 12 lb roaster.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {"no_never_say": true, "uses_must_mention": false}
+    },
+    {
+      "before": "Come for the coffee, stay for the cozy atmosphere.",
+      "after": "Grab the porch swing out front. Nobody will rush you, and the Wi-Fi password is on the chalkboard.",
+      "fact_used": "Front porch swing and Wi-Fi password on the chalkboard.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {"no_never_say": true, "uses_must_mention": false}
+    },
+    {
+      "before": "We are proud to be a part of the East Austin community.",
+      "after": "Every first Friday, Manor Road neighbors hang their art on our walls, and the artists keep every dollar.",
+      "fact_used": "First Friday local art shows; artists keep all sales.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {"no_never_say": true, "uses_must_mention": true}
+    }
+  ],
+  "source": "sample"
+}
