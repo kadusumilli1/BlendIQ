@@ -148,8 +148,9 @@ def pick_official_result(
         return None
     # Prefer root homepage URLs over subpages while preserving Tavily order.
     matches.sort(key=lambda item: not item[0])
-    chosen = matches[0][1]
-    return Competitor(name=name, url=chosen["url"])
+    # Competitors are businesses, not pages: always keep the site's homepage.
+    u = urlparse(matches[0][1]["url"])
+    return Competitor(name=name, url=f"{u.scheme}://{u.netloc}/")
 
 
 def _search_query(query: str, max_results: int = 10) -> tuple[dict, bool]:

@@ -66,6 +66,9 @@ def test_pick_official_result_prefers_root_and_enforces_all_checks():
     ]
     picked = pick_official_result("Flat Track Coffee", results, owner)
     assert picked == Competitor(name="Flat Track Coffee", url="https://flattrackcoffee.com/")
+    # A subpage-only match is cut back to the homepage
+    sub = pick_official_result("Flat Track Coffee", results[3:4], owner)
+    assert sub == Competitor(name="Flat Track Coffee", url="https://flattrackcoffee.com/")
 
     # Skips already-seen domain
     assert pick_official_result(
