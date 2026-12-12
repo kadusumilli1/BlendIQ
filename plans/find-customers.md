@@ -166,4 +166,4 @@ flowchart LR
 ## Changes
 | ID | Date | Change | Affects | Approved |
 |---|---|---|---|---|
-| CR-1 | 2026-12-12 | Add verified praise beside complaints; same-city review pages only; contract fields Gap.kind and FindCustomersResponse.praise (commit f198b87) | REQ-8, DEC-10, EVAL-8, contract | pending user |
+| CR-1 | 2026-12-12 | Add verified praise beside complaints; same-city review pages only; contract fields Gap.kind and FindCustomersResponse.praise (commit f198b87) | REQ-8, DEC-10, EVAL-8, contract | user 2026-12-12 |
