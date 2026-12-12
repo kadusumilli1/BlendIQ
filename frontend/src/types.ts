@@ -43,6 +43,7 @@ export interface AnalyzeResponse {
 // ---------- Find Customers: competitor gaps ----------
 export interface Gap {
   competitor: string;
+  kind: "complaint" | "praise";
   want: string;
   quote: string;
   review_url: string;
@@ -58,6 +59,7 @@ export interface FindCustomersResponse {
   pages_read: number;
   summary: string;
   gaps: Gap[];
+  praise: Gap[];
   source: "live" | "cache" | "sample";
 }
 

@@ -208,6 +208,7 @@ blockquote.owner a { color: var(--clay-deep); }
 .gap-pitch .after { margin: 0 0 6px; }
 .gap-pitch .muted { color: #7a5a4c; margin: 0 0 10px; }
 .gap-todo { margin: 12px 0 0; color: var(--muted); font-size: 0.95rem; }
+.praise-head { margin: 22px 0 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .gap-foot { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 
 .comp-list, .agenda { list-style: none; margin: 0; padding: 0; }

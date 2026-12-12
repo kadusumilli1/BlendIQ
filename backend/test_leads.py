@@ -87,3 +87,21 @@ def test_sample_leads_endpoint_and_503_without_keys(monkeypatch):
     body = json.loads(SAMPLE.read_text())
     res = client.post("/api/find-customers", json={"request": body["request"], "competitors": []})
     assert res.status_code == 503
+
+
+def test_review_page_must_name_the_city():
+    from backend.leads import in_city
+    assert in_city("https://www.yelp.com/biz/optimal-wellness-and-chiropractic-austin", "Austin")
+    assert not in_city("https://www.yelp.com/biz/optimal-wellness-concord-4", "Austin")
+    assert not in_city("https://www.tripadvisor.com/Attraction_Review-g60933-d1-Reviews-LUMEN-Albuquerque_New_Mexico.html", "Austin")
+
+
+def test_praise_keeps_its_kind_through_verification():
+    from backend.leads import verify_gaps
+    from backend.models import GapDraft
+    url = "https://www.yelp.com/biz/x-austin"
+    texts = {url: ("X Clinic", "Dr. James always gets me in the same day, no waiting at all.")}
+    d = GapDraft(competitor="?", kind="praise", want="same-day visits",
+                 quote="always gets me in the same day, no waiting", review_url=url)
+    kept = verify_gaps([d], texts)
+    assert len(kept) == 1 and kept[0].kind == "praise" and kept[0].competitor == "X Clinic"

@@ -31,6 +31,7 @@ MARKUP = re.compile(r"!\[|\]\(|https?://|<[a-zA-Z/]")
 LINK_END = set(")]>\"' \n\t")
 MIN_QUOTE_WORDS = 4
 MAX_GAPS = 8
+MAX_PRAISE = 6
 PER_COMPETITOR = 3      # gaps kept per competitor before the newest-first merge
 
 
@@ -51,6 +52,13 @@ def is_review_page(url: str) -> bool:
         if (host == domain or host.endswith("." + domain)) and u.scheme == "https":
             return bool(path.match(u.path))
     return False
+
+
+def in_city(url: str, city: str) -> bool:
+    """The review page's URL names the city (Yelp slugs and Tripadvisor paths both do).
+    Stops a same-name business in another city from being read."""
+    squash = lambda t: re.sub(r"[^a-z]", "", t.lower())
+    return bool(squash(city)) and squash(city) in squash(urlparse(url).path)
 
 
 def link_on_page(link: str, text: str) -> bool:
@@ -75,7 +83,7 @@ def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], b
     page = ""
     for r in raw.get("results", []):
         url = r["url"]
-        if not (is_review_page(url) and names_match(c.name, r.get("title", ""))):
+        if not (is_review_page(url) and names_match(c.name, r.get("title", "")) and in_city(url, city)):
             continue
         if _host(url).endswith(EXTRACTABLE):
             page = page or url                            # first matching page
@@ -104,7 +112,7 @@ def verify_gaps(drafts: list[GapDraft], texts: dict[str, tuple[str, str]]) -> li
             ok = d.review_url == url or (is_review_page(d.review_url) and link_on_page(d.review_url, text))
             link = d.review_url if ok else url
             date = d.date if d.date and d.date in text else ""
-            kept.append(Gap(competitor=name, want=d.want, quote=d.quote, review_url=link,
+            kept.append(Gap(competitor=name, kind=d.kind, want=d.want, quote=d.quote, review_url=link,
                             date=date, site=_host(link)))
             seen.add(key)
             break
@@ -125,7 +133,9 @@ def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]], limit: int
         f"These are public reviews of {req.business_type}s near {req.neighborhood}, {req.city}. "
         "List complaints or unmet wants that a different nearby shop could answer "
         "(e.g. parking, wait times, no seating, missing menu items, hours, price, noise). "
-        "Skip praise and one-off rudeness. For each, copy the complaint EXACTLY as written, "
+        "Skip one-off rudeness. Also list up to 2 specific things customers praise (kind=praise), "
+        "e.g. short waits or a named service; skip generic praise like 'great place'. "
+        "For each, copy the review text EXACTLY as written, "
         "character for character. Set review_url to the link of that specific review if one "
         "is printed next to it, else the page URL from the header. Copy the date as printed "
         f"if one is shown near it, else leave it empty. At most {limit}.\n\n{blocks}"
@@ -158,12 +168,15 @@ def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRe
     return gaps
 
 
-def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[int, list[Gap], bool]:
-    """search -> read -> gaps -> pitches for one competitor. Returns (pages read, gaps, from_cache)."""
+def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[int, list[Gap], list[Gap], bool]:
+    """search -> read -> gaps -> pitches for one competitor.
+    Returns (pages read, complaint gaps, praise, from_cache)."""
     texts, cached = reviews_for(c, req.city)
-    gaps = find_gaps(req, texts, PER_COMPETITOR)
+    found = find_gaps(req, texts, PER_COMPETITOR + 2)
+    gaps = [g for g in found if g.kind == "complaint"][:PER_COMPETITOR]
+    praise = [g for g in found if g.kind == "praise"][:2]
     gaps = add_pitches(gaps, req.website, owner.result()[0].get(req.website, ""), req)
-    return len(texts), gaps, cached
+    return len(texts), gaps, praise, cached
 
 
 def find_customers(req: AnalyzeRequest, competitors: list[Competitor]) -> FindCustomersResponse:
@@ -171,16 +184,19 @@ def find_customers(req: AnalyzeRequest, competitors: list[Competitor]) -> FindCu
     with ThreadPoolExecutor(max_workers=len(competitors) + 1) as pool:
         owner = pool.submit(lambda: read_sites(req.website, competitors))   # same call as /api/analyze, usually cached
         runs = list(pool.map(lambda c: _one_competitor(c, req, owner), competitors))
-    gaps = sorted((g for _, gs, _ in runs for g in gs), key=_year, reverse=True)[:MAX_GAPS]
-    pages = sum(n for n, _, _ in runs)
-    with_reviews = sum(1 for n, _, _ in runs if n)
-    all_cached = all(c for _, _, c in runs) and owner.result()[2]
+    gaps = sorted((g for _, gs, _, _ in runs for g in gs), key=_year, reverse=True)[:MAX_GAPS]
+    praise = [p for _, _, ps, _ in runs for p in ps][:MAX_PRAISE]
+    pages = sum(n for n, _, _, _ in runs)
+    with_reviews = sum(1 for n, _, _, _ in runs if n)
+    all_cached = all(c for _, _, _, c in runs) and owner.result()[2]
     return FindCustomersResponse(
         request=req,
         competitors_checked=len(competitors),
         pages_read=pages,
         summary=(f"{with_reviews} of {len(competitors)} competitors had readable reviews, "
-                 f"{len(gaps)} gap{'s' if len(gaps) != 1 else ''} verified"),
+                 f"{len(gaps)} gap{'s' if len(gaps) != 1 else ''} verified"
+                 + (f", {len(praise)} thing{'s' if len(praise) != 1 else ''} customers love" if praise else "")),
         gaps=gaps,
+        praise=praise,
         source="cache" if all_cached else "live",
     )

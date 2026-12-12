@@ -130,6 +130,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
   }
 
   const answered = leads.gaps.filter((g) => g.pitch).length;
+  const praise = leads.praise ?? [];   // older saved results have no praise field
   return (
     <section className="card">
       <div className="card-head">
@@ -146,11 +147,30 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {leads.gaps.length === 0 && (
-        <p className="notice">No verified complaints in their public reviews right now. Check back next month.</p>
+        <p className="notice">
+          No verified complaints in their public reviews right now.
+          {praise.length > 0 ? " Here is what their customers love, so you can match it." : " Check back next month."}
+        </p>
       )}
       {leads.gaps.map((g, i) => (
         <GapItem key={g.quote} gap={g} copied={copied === i} onCopy={() => copy(g.pitch, i)} />
       ))}
+      {praise.length > 0 && (
+        <>
+          <h4 className="praise-head">What their customers love</h4>
+          {praise.map((p) => (
+            <article className="gap" key={p.quote}>
+              <h4>{p.want}</h4>
+              <blockquote>
+                “{p.quote}”
+                <a href={p.review_url} target="_blank" rel="noreferrer">
+                  {[p.competitor, p.site, p.date].filter(Boolean).join(" · ")} ↗
+                </a>
+              </blockquote>
+            </article>
+          ))}
+        </>
+      )}
       <p className="muted small gap-foot">
         BlendIQ never posts or contacts anyone for you. Use these lines on your site, menu board or socials.
       </p>

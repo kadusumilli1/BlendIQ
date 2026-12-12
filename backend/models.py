@@ -98,8 +98,9 @@ class FindCustomersRequest(BaseModel):
     competitors: list[Competitor]     # from the saved run, so we don't search again
 
 
-class GapDraft(BaseModel):  # Claude: one complaint quoted from a review page
+class GapDraft(BaseModel):  # Claude: one complaint (or praise) quoted from a review page
     competitor: str
+    kind: Literal["complaint", "praise"] = "complaint"
     want: str = Field(description="What the customer wanted, in 3-8 plain words")
     quote: str = Field(description="The complaint, copied exactly from the review text")
     review_url: str
@@ -133,6 +134,7 @@ class FindCustomersResponse(BaseModel):
     pages_read: int
     summary: str                      # e.g. "3 of 5 competitors had readable reviews, 4 gaps verified"
     gaps: list[Gap]
+    praise: list[Gap] = []            # what customers love about competitors; shown when gaps are few
     source: Literal["live", "cache", "sample"] = "live"
 
 
