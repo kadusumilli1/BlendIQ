@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import analyzer, events, leads, permits, tavily_pipeline
+from backend import analyzer, events, leads, permits, site_logo, tavily_pipeline
 from backend.models import (
     AnalyzeRequest, AnalyzeResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
     PermitQuestion,
@@ -47,6 +47,12 @@ def health() -> dict:
         "anthropic_key": bool(os.getenv("ANTHROPIC_API_KEY")),
         "tavily_key": bool(os.getenv("TAVILY_API_KEY")),
     }
+
+
+@app.get("/api/logo")
+def logo(website: str) -> dict:
+    """The business's own icon URL from its homepage <link> tags, or null."""
+    return {"url": site_logo.find_logo(website.strip()[:300])}
 
 
 @app.get("/api/sample-run", response_model=AnalyzeResponse)
