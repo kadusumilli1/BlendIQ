@@ -1,0 +1,7 @@
+/* Compliance page only; shared classes live in index.css. */
+.notice.permit-legal { margin: 12px 0 18px; }   /* outranks .notice in index.css */
+.permit { padding: 20px 0 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.permit h4 { font-size: 1.15rem; }
+.permit-issuer { margin: 4px 0 0; }
+.permit-why { margin: 10px 0 12px; line-height: 1.55; max-width: 75ch; }
+.permit blockquote { max-width: 75ch; }

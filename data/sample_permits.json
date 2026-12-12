@@ -23,8 +23,107 @@
       ]
     }
   },
-  "permits": [],
-  "pages_read": 0,
-  "summary": "Sample coming soon",
+  "permits": [
+    {
+      "name": "Food Enterprise Operating Permit",
+      "issuer": "Austin Public Health",
+      "why": "A coffee shop serving drinks and food is a food business and needs this annually renewed permit to operate in Austin.",
+      "quote": "To operate a food business in Austin or Travis County, you must obtain a Food Enterprise Operating Permit.",
+      "source_url": "https://www.austintexas.gov/health/programs/fixed-food-establishments"
+    },
+    {
+      "name": "Texas Sales and Use Tax Permit",
+      "issuer": "Texas Comptroller",
+      "why": "The shop sells taxable items at its location and must hold a sales tax permit for that place of business.",
+      "quote": "As a seller, you must have a tax permit for each active place of business.",
+      "source_url": "https://comptroller.texas.gov/taxes/sales/faq/permit.php"
+    },
+    {
+      "name": "Food Enterprise Pre-Opening Inspection",
+      "issuer": "Austin Public Health",
+      "why": "A new coffee shop, a remodeled one, or one changing ownership must pass this inspection before the operating permit is issued.",
+      "quote": "The facility must pass this inspection before a permit can be issued and the business can operate.",
+      "source_url": "https://www.austintexas.gov/health/programs/fixed-food-establishments"
+    },
+    {
+      "name": "Food Enterprise Plan Review",
+      "issuer": "Development Services",
+      "why": "If you build out or remodel the coffee shop space, your food facility plans must be reviewed and approved first.",
+      "quote": "1. Plan Review — required for new construction and remodels.",
+      "source_url": "https://www.austintexas.gov/health/programs/fixed-food-establishments"
+    },
+    {
+      "name": "Certified Food Manager Certificate",
+      "issuer": "Austin Public Health",
+      "why": "The shop must have at least one certified food manager on site whenever it is open.",
+      "quote": "The City of Austin requires at least one Certified Food Manager per Food Enterprise onsite during all hours of operations, with the certificate posted prominently.",
+      "source_url": "https://www.austintexas.gov/health/programs/fixed-food-establishments"
+    },
+    {
+      "name": "Food Handler Certificate",
+      "issuer": "Austin Public Health",
+      "why": "Every employee who handles food or drinks must get a food handler certificate shortly after being hired.",
+      "quote": "All employees who handle food must obtain an accredited Food Handler Certificate within 30 days of employment.",
+      "source_url": "https://www.austintexas.gov/health/programs/fixed-food-establishments"
+    },
+    {
+      "name": "Certificate of Occupancy (Change of Use)",
+      "issuer": "Development Services",
+      "why": "If you open the coffee shop in a space previously used for something else, you need an updated Certificate of Occupancy for your use.",
+      "quote": "As a small business, you may need to undergo the Change of Use process to obtain an updated Certificate of Occupancy that reflects your planned use for the unit.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    },
+    {
+      "name": "Commercial Building Permit",
+      "issuer": "Development Services",
+      "why": "If you construct, alter, or convert the building for the coffee shop, you need a building permit.",
+      "quote": "Required to erect, construct, enlarge, alter, repair, improve, or convert any building or structure within the City's zoning jurisdiction or in a Municipal Utility District (MUD) if the consent agreement between the MUD and the City requires insurance of a permit prior to construction.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    },
+    {
+      "name": "Sign Permit",
+      "issuer": "Development Services",
+      "why": "If you put up an outdoor sign for the coffee shop, it needs a sign permit.",
+      "quote": "Required for outdoor signage.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    },
+    {
+      "name": "Wastewater Discharge Permit",
+      "issuer": "Austin Water",
+      "why": "If your shop discharges industrial wastewater such as grease-trap waste into the city sewer, you may need a discharge permit.",
+      "quote": "Required to discharge any industrial wastewater into the City's wastewater collection system.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    },
+    {
+      "name": "Temporary Sidewalk Cafe Permit",
+      "issuer": "Austin Transportation and Public Works",
+      "why": "If you want customer seating on the public sidewalk or a street patio, you need this right-of-way permit.",
+      "quote": "A Temporary Sidewalk Cafe Permit from the Austin Transportation and Public Works' Right-of-Way (ROW) Division allows the creation of a temporary sidewalk cafe and/or street patio.",
+      "source_url": "https://www.austintexas.gov/arts-culture/outdoor-seating-and-retail-programs"
+    },
+    {
+      "name": "Parking Lot Patio Permit",
+      "issuer": "City of Austin",
+      "why": "If you want to convert part of your private parking lot into outdoor seating, you need this annually renewed permit.",
+      "quote": "Businesses that have a privately owned parking lot may apply to convert some of that space into seating through the Parking Lot Patio Permit.",
+      "source_url": "https://www.austintexas.gov/arts-culture/outdoor-seating-and-retail-programs"
+    },
+    {
+      "name": "City Alcoholic Beverage Certification",
+      "issuer": "City of Austin",
+      "why": "If you plan to sell beer, wine, or spirits, the City must certify your Texas Alcoholic Beverage Commission application.",
+      "quote": "Certification from the City is required on a Texas Alcoholic Beverage Commission application in order to obtain a license to sell alcoholic beverages at a place of business located in the City of Austin.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    },
+    {
+      "name": "BYOB Permit",
+      "issuer": "City of Austin",
+      "why": "If you let customers bring their own alcohol without holding a TABC license, you need a BYOB permit.",
+      "quote": "Required when an establishment not licensed or permitted by the Texas Alcoholic Beverage Commission allows its patrons to bring their own alcoholic beverages onto the premises for consumption.",
+      "source_url": "https://www.austintexas.gov/development-services/small-business-permitting"
+    }
+  ],
+  "pages_read": 4,
+  "summary": "14 permits found on 4 official pages",
   "source": "sample"
 }
