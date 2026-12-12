@@ -367,30 +367,35 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 @media (max-width: 1040px) { .ov-head { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- AI Assistant orb (bottom right, every page) ----------
-   A paint-chip orb: the competitor chip colours swirl inside a glass bead and glow softly. */
+   A marble bead: the chip colours turn slowly inside glass and glow softly. */
 .orb-dock { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
 .orb {
   position: relative; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: var(--ink);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 28px 6px rgba(201,111,74,.35);
-  animation: orb-glow 3.2s ease-in-out infinite;
+  overflow: hidden; background: var(--chip-5);
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.55) inset, 0 8px 20px rgba(34,50,58,.25), 0 0 22px 2px rgba(201,111,74,.35);
+  animation: orb-glow 4s ease-in-out infinite;
   transition: transform .2s ease;
 }
 .orb:hover { transform: scale(1.06); }
-.orb-core {
-  position: absolute; inset: 5px; border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--chip-1), var(--chip-2), var(--chip-5), var(--chip-3), var(--chip-4), var(--chip-1));
-  filter: blur(3px) saturate(1.15);
-  animation: orb-spin 6s linear infinite;
+.orb:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.orb-core { /* the paint swirl: crisp chip-colour blobs turning slowly, no blur */
+  position: absolute; inset: -30%;
+  background:
+    radial-gradient(circle at 30% 35%, var(--chip-1) 0 18%, transparent 34%),
+    radial-gradient(circle at 70% 30%, var(--chip-3) 0 16%, transparent 32%),
+    radial-gradient(circle at 60% 72%, var(--chip-2) 0 18%, transparent 34%),
+    radial-gradient(circle at 28% 75%, var(--chip-4) 0 14%, transparent 30%),
+    var(--chip-5);
+  animation: orb-spin 9s linear infinite;
 }
-.orb::after { /* glass highlight */
+.orb::after { /* glass: a highlight top left, a little shade bottom right */
   content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), rgba(255,255,255,0) 42%);
+  background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.8), rgba(255,255,255,0) 38%),
+              radial-gradient(circle at 70% 85%, rgba(0,0,0,.25), rgba(0,0,0,0) 50%);
 }
 @keyframes orb-spin { to { transform: rotate(360deg); } }
 @keyframes orb-glow {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 24px 4px rgba(201,111,74,.30); }
-  50%      { box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 34px 10px rgba(111,130,168,.38); }
+  50% { box-shadow: 0 0 0 1.5px rgba(255,255,255,.55) inset, 0 8px 20px rgba(34,50,58,.25), 0 0 30px 8px rgba(111,130,168,.4); }
 }
 @media (prefers-reduced-motion: reduce) { .orb, .orb-core { animation: none; } }
 .orb-panel { width: min(320px, calc(100vw - 48px)); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: 0 12px 32px rgba(34,50,58,.18); }
