@@ -111,7 +111,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
             <div>
               <h4>Community partnerships</h4>
               <p className="muted">Discover nearby events and collaborations.</p>
-              <span className="soon">Soon</span>
+              <button type="button" className="link" onClick={() => onNavigate("events")}>Explore →</button>
             </div>
           </div>
           <div className="radar">
@@ -119,7 +119,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
             <div>
               <h4>Compliance center</h4>
               <p className="muted">Permits and licenses, each linked to its City of Austin or Texas source.</p>
-              <span className="soon">Soon</span>
+              <button type="button" className="link" onClick={() => onNavigate("compliance")}>Explore →</button>
             </div>
           </div>
         </section>
