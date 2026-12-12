@@ -84,3 +84,37 @@ blockquote a { display: block; margin-top: 6px; font-family: var(--sans); font-s
 .badge { font-size: 0.78rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid currentColor; }
 .badge.pass { color: var(--pass); } .badge.fail { color: var(--fail); }
 a { color: inherit; text-underline-offset: 2px; }
+
+/* Sample homepage */
+.sample-layout { display: grid; grid-template-columns: 230px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { .sample-layout { grid-template-columns: 1fr; } }
+.everyone { font-size: 0.85rem; color: var(--muted); }
+.everyone h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 4px 0 10px; }
+.everyone ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.everyone s { display: block; text-decoration-color: var(--pen); font-family: var(--serif); color: var(--text); opacity: 0.7; }
+.everyone span { display: block; margin-top: 2px; font-size: 0.78rem; }
+
+.site { --s-bg: #fdf6ec; --s-ink: #2a1d14; --s-accent: #a4471f; --s-soft: #f3e3cf;
+  background: var(--s-bg); color: var(--s-ink); border-radius: 6px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 18px 40px -24px rgba(0,0,0,.45); font-family: var(--serif); }
+.site-bold { --s-bg: #111; --s-ink: #f5f5f0; --s-accent: #e8ff59; --s-soft: #222; font-family: var(--sans); }
+.site mark { background: linear-gradient(transparent 55%, var(--new) 55%); color: inherit; padding: 0 2px; }
+.site-bold mark { background: linear-gradient(transparent 60%, rgba(232,255,89,.35) 60%); }
+.site-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px clamp(18px, 5vw, 40px); border-bottom: 1px solid color-mix(in srgb, var(--s-ink) 15%, transparent); font-family: var(--sans); font-size: 0.85rem; }
+.site-logo { font-weight: 700; }
+.site-kind { opacity: 0.7; text-transform: capitalize; }
+.site-hero { padding: clamp(32px, 8vw, 72px) clamp(18px, 5vw, 40px) clamp(28px, 6vw, 48px); background: var(--s-soft); }
+.site-eyebrow { margin: 0 0 12px; font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--s-accent); }
+.site-h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.7rem); line-height: 1.15; letter-spacing: -0.015em; max-width: 24ch; text-wrap: balance; }
+.site-bold .site-h1 { font-weight: 800; letter-spacing: -0.03em; }
+.chips { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--sans); }
+.chips li { padding: 4px 12px; border-radius: 99px; border: 1px solid var(--s-accent); color: var(--s-accent); font-size: 0.85rem; font-weight: 600; }
+.site-only { padding: clamp(24px, 5vw, 40px) clamp(18px, 5vw, 40px) 8px; }
+.site-only h2 { font-size: 1.5rem; margin: 0 0 4px; color: var(--s-accent); }
+.site-note { margin: 0 0 14px; font-family: var(--sans); font-size: 0.8rem; opacity: 0.65; }
+.site-only ul { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 1.05rem; }
+.site-only a { font-family: var(--sans); font-size: 0.78rem; opacity: 0.7; margin-left: 4px; }
+.site-body { padding: 16px clamp(18px, 5vw, 40px) 28px; display: grid; gap: 16px; }
+.site-body p { margin: 0; font-size: 1.15rem; line-height: 1.55; max-width: 60ch; }
+.site-kept { opacity: 0.75; }
+.site-foot { padding: 14px clamp(18px, 5vw, 40px); font-family: var(--sans); font-size: 0.75rem; opacity: 0.6; border-top: 1px solid color-mix(in srgb, var(--s-ink) 15%, transparent); }

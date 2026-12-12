@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { AnalyzeResponse } from "../types";
+import SampleSite from "./SampleSite";
 
 // Redrawn copy of the owner's site text: shared lines circled in red, then a
 // sample page with approved lines swapped for their rewrites. No new score is
@@ -44,6 +45,9 @@ export default function MarkedUp({ result }: { result: AnalyzeResponse }) {
         </p>
       )}
 
+      {built ? (
+        <SampleSite result={result} approved={approved} rewriteFor={rewriteFor} />
+      ) : (
       <article className="paper">
         <header className="paper-mast">
           <span className="paper-url">{host}</span>
@@ -85,6 +89,7 @@ export default function MarkedUp({ result }: { result: AnalyzeResponse }) {
           <p className="paper-foot">+ {unshown} more sentence{unshown === 1 ? "" : "s"} on your site that no competitor uses (unchanged)</p>
         )}
       </article>
+      )}
     </section>
   );
 }
