@@ -232,9 +232,12 @@ legend { padding: 0 6px; font-family: var(--font-display); font-weight: 600; fon
 .score { display: flex; align-items: baseline; gap: 10px; }
 .score-num { font-size: 3.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .score-label { color: var(--muted); }
-.sentence-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0 14px; padding: 0; }
-.sentence-chips li { width: 34px; height: 22px; border-radius: 3px; background: var(--card); border: 1px solid var(--border); }
-.sentence-chips li.matched { border-color: transparent; }
+.mix { display: flex; gap: 2px; height: 14px; margin: 16px 0 10px; border-radius: 4px; overflow: hidden; }
+.mix span { min-width: 6px; }
+.mix .own, .swatch.own { background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+.mix-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; padding: 0; font-size: 0.88rem; color: var(--muted); }
+.mix-legend li { display: flex; align-items: center; gap: 6px; }
+.mix-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); }
 blockquote { margin: 0 0 10px; padding: 11px 14px; border: 1px solid var(--line); background: var(--panel); border-radius: var(--r); line-height: 1.5; }
