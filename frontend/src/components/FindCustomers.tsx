@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { findCustomers, loadSampleLeads } from "../api";
-import { loadLeads, saveLeads } from "../storage";
+import { leadsKey, loadLeads, saveLeads } from "../storage";
 import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
 
 // One request runs every step on the server; timings are estimates so the owner sees what's happening.
@@ -71,22 +71,28 @@ function GapItem({ gap, copied, onCopy }: { gap: Gap; copied: boolean; onCopy: (
 
 export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
   const isSample = run.source === "sample";
-  const [leads, setLeads] = useState<FindCustomersResponse | null>(() => loadLeads(run.request.website));
+  const key = leadsKey(run);
+  const [leads, setLeads] = useState<FindCustomersResponse | null>(() => (isSample ? null : loadLeads(key)));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
 
+  // Sample workspaces only ever show sample leads; never call the live search with fictional competitors.
   useEffect(() => {
-    if (isSample && !leads) loadSampleLeads().then(setLeads);
-  }, [isSample, leads]);
+    if (!isSample) return;
+    let live = true;
+    loadSampleLeads().then((l) => { if (live) setLeads(l); });
+    return () => { live = false; };
+  }, [isSample]);
 
   async function search() {
+    if (isSample) return;
     setLoading(true);
     setError("");
     try {
       const r = await findCustomers(run.request, run.competitors);
       setLeads(r);
-      saveLeads(r);
+      saveLeads(key, r);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -101,6 +107,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
   }
 
   if (loading) return <section className="card"><Progress /></section>;
+  if (isSample && !leads) return <section className="card"><p className="muted">Loading sample leads…</p></section>;
 
   if (!leads) {
     const none = run.competitors.length === 0;

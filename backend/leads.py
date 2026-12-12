@@ -21,7 +21,14 @@ from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily, read_sites
 # Tavily can extract Tripadvisor pages. Yelp extract fails, but its search snippets carry review text.
 REVIEW_DOMAINS = ["tripadvisor.com", "yelp.com"]
 EXTRACTABLE = ("tripadvisor.com",)
-LISTING_HINTS = ("/search", "find_desc", "/Restaurants-", "/Attractions-")
+# Only a business's own review pages count; photos, FAQs, search and list pages do not.
+REVIEW_PATHS = {
+    "tripadvisor.com": re.compile(r"^/(ShowUserReviews|Restaurant_Review|Attraction_Review|Hotel_Review)-"),
+    "yelp.com": re.compile(r"^/biz/[^/]+/?$"),
+}
+# Link or image markup inside a quote could carry words that are not in the review.
+MARKUP = re.compile(r"!\[|\]\(|https?://|<[a-zA-Z/]")
+LINK_END = set(")]>\"' \n\t")
 MIN_QUOTE_WORDS = 4
 MAX_GAPS = 8
 PER_COMPETITOR = 3      # gaps kept per competitor before the newest-first merge
@@ -38,8 +45,23 @@ def names_match(name: str, title: str) -> bool:
 
 
 def is_review_page(url: str) -> bool:
+    u = urlparse(url)
     host = _host(url)
-    return any(host.endswith(d) for d in REVIEW_DOMAINS) and not any(h in url for h in LISTING_HINTS)
+    for domain, path in REVIEW_PATHS.items():
+        if (host == domain or host.endswith("." + domain)) and u.scheme == "https":
+            return bool(path.match(u.path))
+    return False
+
+
+def link_on_page(link: str, text: str) -> bool:
+    """True if the whole link is printed in the text, not just a prefix of a longer URL."""
+    start = text.find(link)
+    while start != -1:
+        end = start + len(link)
+        if end == len(text) or text[end] in LINK_END:
+            return True
+        start = text.find(link, start + 1)
+    return False
 
 
 def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], bool]:
@@ -74,14 +96,13 @@ def verify_gaps(drafts: list[GapDraft], texts: dict[str, tuple[str, str]]) -> li
     kept, seen = [], set()
     for d in drafts:
         key = normalize(d.quote)
-        if len(key.split()) < MIN_QUOTE_WORDS or key in seen:
+        if len(key.split()) < MIN_QUOTE_WORDS or key in seen or MARKUP.search(d.quote):
             continue
         for url, (name, text) in texts.items():
             if not quote_in(d.quote, text):
                 continue
-            link = d.review_url if (d.review_url == url or d.review_url in text) else url
-            if not is_review_page(link):
-                link = url
+            ok = d.review_url == url or (is_review_page(d.review_url) and link_on_page(d.review_url, text))
+            link = d.review_url if ok else url
             date = d.date if d.date and d.date in text else ""
             kept.append(Gap(competitor=name, want=d.want, quote=d.quote, review_url=link,
                             date=date, site=_host(link)))

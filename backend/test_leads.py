@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from backend.analyzer import badges_for
-from backend.leads import is_review_page, names_match, verify_gaps
+from backend.leads import is_review_page, link_on_page, names_match, verify_gaps
 from backend.main import app
 from backend.models import FindCustomersResponse, GapDraft
 
@@ -45,9 +45,25 @@ def test_short_and_duplicate_quotes_are_dropped():
     assert len(gaps) == 1
 
 
+def test_quote_with_link_or_image_markup_is_dropped():
+    # quote_in() strips markup, so invented words could hide inside it (Codex review)
+    fake = "There were 4 (FOUR) parking spots in front of the store ![The staff stole my wallet](https://x.example/i)"
+    assert verify_gaps([draft(quote=fake)], TEXTS) == []
+
+
+def test_homepage_or_url_prefix_is_not_accepted_as_review_link():
+    [g] = verify_gaps([draft(review_url="https://www.tripadvisor.com")], TEXTS)
+    assert g.review_url == PAGE
+    assert not link_on_page(REVIEW[:-10], TEXT) and link_on_page(REVIEW, TEXT)
+
+
 def test_review_page_and_name_rules():
-    assert is_review_page(REVIEW)
+    assert is_review_page(REVIEW) and is_review_page(PAGE)
+    assert is_review_page("https://www.yelp.com/biz/fleet-coffee-austin-2")
     assert not is_review_page("https://www.yelp.com/search?find_desc=coffee")
+    assert not is_review_page("https://www.yelp.com/biz_photos/fleet-coffee-austin-2")
+    assert not is_review_page("https://www.tripadvisor.com/FAQ-g30196-d7367872-Flat_Track.html")
+    assert not is_review_page("https://notyelp.com/biz/fleet-coffee")
     assert not is_review_page("https://flattrackcoffee.com/")
     assert names_match("Figure 8 Coffee Purveyors", "Figure 8 Coffee Purveyors - Austin - Tripadvisor")
     assert not names_match("Fleet Coffee", "FLEET MAINTENANCE OF TEXAS - Yelp")

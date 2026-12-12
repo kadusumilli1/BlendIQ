@@ -29,20 +29,25 @@ export function clearWorkspace() {
   localStorage.removeItem(LEADS);
 }
 
-// Leads belong to one business: only return them if they were found for this website.
-export function loadLeads(website: string): FindCustomersResponse | null {
+// Leads belong to one analysis: same business, place and competitors. Anything else is stale.
+export function leadsKey(run: AnalyzeResponse): string {
+  const r = run.request;
+  return JSON.stringify([r.website, r.business_type, r.neighborhood, r.city, run.competitors.map((c) => c.url)]);
+}
+
+export function loadLeads(key: string): FindCustomersResponse | null {
   try {
     const raw = localStorage.getItem(LEADS);
-    const leads = raw ? (JSON.parse(raw) as FindCustomersResponse) : null;
-    return leads && leads.request.website === website ? leads : null;
+    const saved = raw ? (JSON.parse(raw) as { key: string; leads: FindCustomersResponse }) : null;
+    return saved && saved.key === key ? saved.leads : null;
   } catch {
     return null;
   }
 }
 
-export function saveLeads(leads: FindCustomersResponse) {
+export function saveLeads(key: string, leads: FindCustomersResponse) {
   try {
-    localStorage.setItem(LEADS, JSON.stringify(leads));
+    localStorage.setItem(LEADS, JSON.stringify({ key, leads }));
   } catch {
     // storage full or disabled: leads still show until reload
   }

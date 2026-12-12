@@ -3,7 +3,7 @@ import { analyze, loadSavedRun } from "./api";
 import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
-import { clearWorkspace, loadWorkspace, saveWorkspace } from "./storage";
+import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
 import Sidebar from "./components/Sidebar";
 import Onboarding from "./components/Onboarding";
 import AnalyzeProgress from "./components/AnalyzeProgress";
@@ -102,7 +102,7 @@ export default function App() {
       case "overview": return <Overview result={r} done={done} onToggle={toggle} onNavigate={navigate} />;
       case "intel": return <><ScoreBanner result={r} /><SharedLines shared={r.shared} ownerUrl={req.website} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
-      case "customers": return <FindCustomers key={req.website} run={r} />;
+      case "customers": return <FindCustomers key={leadsKey(r)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
       case "calendar": return <CalendarPage result={r} />;
       case "settings":
