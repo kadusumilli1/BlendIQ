@@ -4,6 +4,7 @@ Run from the repo root:  uvicorn backend.main:app --reload --port 8000
 """
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -53,8 +54,14 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     if missing:
         raise HTTPException(503, f"Missing {', '.join(missing)} in .env. Use 'Load saved run' meanwhile.")
 
-    competitors, c1 = tavily_pipeline.find_competitors(req.business_type, req.neighborhood, req.website, req.city)
-    pages, status, c2 = tavily_pipeline.read_sites(req.website, competitors)
+    # The owner's site is read while competitors are found; only then are their sites read.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        owner = pool.submit(tavily_pipeline.extract_pages, [req.website])
+        competitors, c1 = tavily_pipeline.find_competitors(req.business_type, req.neighborhood, req.website, req.city)
+        rival_pages, c2a = tavily_pipeline.extract_pages([c.url for c in competitors])
+        owner_pages, c2b = owner.result()
+    pages = {**rival_pages, **owner_pages}
+    status, c2 = tavily_pipeline.read_status(req.website, competitors, pages), c2a and c2b
     owner_text = pages.get(req.website, "")
     if not owner_text:
         raise HTTPException(422, f"Could not read the owner site {req.website} (empty or under 300 chars).")

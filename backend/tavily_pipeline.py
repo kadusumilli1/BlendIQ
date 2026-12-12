@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -101,32 +102,40 @@ def find_competitors(business_type: str, neighborhood: str, owner_url: str,
     return clean[:MAX_COMPETITORS], from_cache
 
 
-def read_sites(owner_url: str, competitors: list[Competitor]) -> tuple[dict[str, str], ReadStatus, bool]:
-    """Step 2. One batch extract call. Returns ({url: markdown}, status, from_cache).
-
-    Pages under 300 chars are thin and left out of the returned text.
-    """
-    urls = [owner_url] + [c.url for c in competitors]
+def extract_pages(urls: list[str]) -> tuple[dict[str, str], bool]:
+    """One batch extract. Returns ({url: markdown} for pages of 300+ chars, from_cache)."""
+    if not urls:
+        return {}, True
     raw, from_cache = _cached(
         "extract", sorted(urls),
         lambda: _tavily().extract(urls=urls, format="markdown"),
     )
     by_domain = {_domain(r["url"]): r.get("raw_content") or "" for r in raw.get("results", [])}
-    pages: dict[str, str] = {}
-    for url in urls:
-        text = by_domain.get(_domain(url), "")
-        if len(text) >= THIN_CHARS:
-            pages[url] = text
+    pages = {u: by_domain[_domain(u)] for u in urls if len(by_domain.get(_domain(u), "")) >= THIN_CHARS}
+    return pages, from_cache
+
+
+def read_status(owner_url: str, competitors: list[Competitor], pages: dict[str, str]) -> ReadStatus:
     read = sum(1 for c in competitors if c.url in pages)
     total = len(competitors)
-    status = ReadStatus(
+    return ReadStatus(
         owner_read=owner_url in pages,
         competitors_total=total,
         competitors_read=read,
         thin_or_skipped=total - read,
         summary=f"{read} of {total} competitors read, {total - read} thin or skipped",
     )
-    return pages, status, from_cache
+
+
+def read_sites(owner_url: str, competitors: list[Competitor]) -> tuple[dict[str, str], ReadStatus, bool]:
+    """Step 2. Owner and competitor pages are extracted in parallel.
+    Returns ({url: markdown}, status, from_cache). Pages under 300 chars are left out."""
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        owner = pool.submit(extract_pages, [owner_url])
+        rivals = pool.submit(extract_pages, [c.url for c in competitors])
+        (p1, c1), (p2, c2) = owner.result(), rivals.result()
+    pages = {**p2, **p1}
+    return pages, read_status(owner_url, competitors, pages), c1 and c2
 
 
 def main() -> None:

@@ -1,6 +1,6 @@
 """Unit tests for the deterministic parts of analyzer.py. No network, no keys."""
 from backend.analyzer import (
-    badges_for, compute_score, normalize, quote_in, split_sentences, verify_shared,
+    badges_for, compute_score, merge_shared, normalize, quote_in, split_sentences, verify_shared,
 )
 from backend.models import CompetitorMatch, SharedLine, VoiceProfile
 
@@ -74,3 +74,15 @@ def test_badges_match_whole_words_only_and_empty_lists_pass():
     voice = VoiceProfile(never_say=["art"])
     assert badges_for("Our artisans pour slowly.", voice).no_never_say
     assert badges_for("Anything.", VoiceProfile()).uses_must_mention
+
+
+def test_merge_shared_counts_an_owner_line_once_across_parallel_calls():
+    a = SharedLine(owner_line="We roast every bean in small batches.",
+                   matches=[CompetitorMatch(competitor="A", line="We roast in small batches.", url="https://a.example")])
+    b = SharedLine(owner_line="We roast every bean in small batches!",
+                   matches=[CompetitorMatch(competitor="B", line="Small batch roasting.", url="https://b.example"),
+                            CompetitorMatch(competitor="A", line="We roast in small batches.", url="https://a.example")])
+    [m] = merge_shared([a, b])
+    assert [x.competitor for x in m.matches] == ["A", "B"]
+    sentences = ["We roast every bean in small batches.", "Open daily from seven.", "Dogs are welcome here.", "Ask about beans."]
+    assert compute_score(sentences, [m]) == 25
