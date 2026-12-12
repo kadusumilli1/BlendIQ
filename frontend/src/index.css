@@ -118,3 +118,8 @@ a { color: inherit; text-underline-offset: 2px; }
 .site-body p { margin: 0; font-size: 1.15rem; line-height: 1.55; max-width: 60ch; }
 .site-kept { opacity: 0.75; }
 .site-foot { padding: 14px clamp(18px, 5vw, 40px); font-family: var(--sans); font-size: 0.75rem; opacity: 0.6; border-top: 1px solid color-mix(in srgb, var(--s-ink) 15%, transparent); }
+.site h1, .site h2, .site h3 { color: inherit; font-family: inherit; }
+.site-only h2 { color: var(--s-accent); }
+.site mark { background: linear-gradient(transparent 58%, #ffe27a 58%); color: inherit; }
+.site-bold mark { background: linear-gradient(transparent 60%, rgba(232,255,89,.35) 60%); }
+.site a { color: inherit; }
