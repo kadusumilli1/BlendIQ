@@ -43,8 +43,23 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
 | `GET` | `/health` | `{ok, anthropic_key, tavily_key}`: booleans only, never key values |
 | `POST` | `/api/analyze` | `AnalyzeResponse`. Returns `503` if a key is missing, `422` if the owner site can't be read. |
 | `GET` | `/api/sample-run` | Bundled demo run (`data/sample_run.json`) |
+| `POST` | `/api/find-customers` | `FindCustomersResponse` for `{request, competitors}` from the saved run. `503` if a key is missing, `422` if there are no competitors. |
+| `GET` | `/api/sample-leads` | Bundled Find Customers demo (`data/sample_leads.json`) |
 
 `AnalyzeResponse` = `{request, competitors, read_status, owner_sentence_count, score, shared[], rewrites[], source: live|cache|sample}`. One schema in three mirrored places: `backend/models.py` = `frontend/src/types.ts` = `data/sample_run.json`, checked by `test_contract.py`.
+
+## Find Customers (`backend/leads.py`)
+
+Reads public reviews of the competitors already found and shows what their customers complained about.
+
+| Step | Calls | What code enforces |
+|---|---|---|
+| Find reviews | 1 Tavily `search` per competitor (`"{name} {city} reviews"`, Tripadvisor + Yelp only) | Title must contain the competitor's full name; listing and search pages are dropped. |
+| Read | 1 Tavily `extract` (Tripadvisor pages); Yelp uses search snippets because its extract fails | Pages under 300 characters are dropped. |
+| Gaps | 1 Claude call: complaints quoted exactly, with the review link and date | `verify_gaps()` keeps a gap only if the quote is in that competitor's fetched text. The link must be that page or printed on it, else it falls back to the page. A date not on the page is cleared. The competitor name comes from code. Newest first. |
+| Pitches | 1 Claude call: answer each gap from the owner's own site facts | Empty when no site fact directly solves the complaint. Badges from `badges_for()`. |
+
+Reddit and X were tested as sources (2026-12-12): Tavily returns no Reddit results and Reddit's public search returns 403, so they are not used.
 
 ## Frontend
 
@@ -60,7 +75,7 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
 
 ## Testing
 
-`pytest backend` (11 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run contract, and the 503 with no keys. `npm run build` type-checks the frontend.
+`pytest backend` (18 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run and sample-leads contracts, gap verification (invented quotes, unknown links, unseen dates), and the 503 with no keys. `npm run build` type-checks the frontend.
 
 ## Roadmap
 

@@ -197,6 +197,19 @@ blockquote.owner a { color: var(--clay-deep); }
 .badge.pass { color: var(--pass); }
 .badge.fail { color: var(--fail); }
 
+/* ---------- Find Customers ---------- */
+.start p { max-width: 68ch; line-height: 1.6; margin: 0 0 20px; }
+.gap-summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.gap-summary p { margin: 0; }
+.gap { padding: 20px 0 18px; border-top: 1px solid var(--line); }
+.gap h4 { font-size: 1.15rem; margin: 0 0 10px; }
+.gap blockquote { max-width: 75ch; }
+.gap-pitch { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--clay-tint); }
+.gap-pitch .after { margin: 0 0 6px; }
+.gap-pitch .muted { color: #7a5a4c; margin: 0 0 10px; }
+.gap-todo { margin: 12px 0 0; color: var(--muted); font-size: 0.95rem; }
+.gap-foot { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+
 .comp-list, .agenda { list-style: none; margin: 0; padding: 0; }
 .comp-list li, .agenda li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
 .comp-name { font-weight: 600; color: var(--tavily); text-decoration: none; }

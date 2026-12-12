@@ -12,7 +12,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
       { id: "overview", label: "Overview", icon: "▦" },
       { id: "intel", label: "Market Intelligence", icon: "◉" },
       { id: "competitors", label: "Competitors", icon: "◎" },
-      { id: "customers", label: "Find Customers", icon: "♧", soon: true },
+      { id: "customers", label: "Find Customers", icon: "♧" },
     ],
   },
   {

@@ -89,3 +89,48 @@ class AnalyzeResponse(BaseModel):
     shared: list[SharedLine]
     rewrites: list[Rewrite]
     source: Literal["live", "cache", "sample"] = "live"
+
+
+# ---------- Find Customers: competitor gaps ----------
+
+class FindCustomersRequest(BaseModel):
+    request: AnalyzeRequest           # the onboarded business, from the saved run
+    competitors: list[Competitor]     # from the saved run, so we don't search again
+
+
+class GapDraft(BaseModel):  # Claude: one complaint quoted from a review page
+    competitor: str
+    want: str = Field(description="What the customer wanted, in 3-8 plain words")
+    quote: str = Field(description="The complaint, copied exactly from the review text")
+    review_url: str
+    date: str = ""
+
+
+class GapList(BaseModel):
+    gaps: list[GapDraft]
+
+
+class PitchDraft(BaseModel):  # Claude: how the owner answers one gap
+    index: int
+    pitch: str
+    fact_used: str
+
+
+class PitchList(BaseModel):
+    pitches: list[PitchDraft]
+
+
+class Gap(GapDraft):
+    site: str                         # host of review_url, e.g. tripadvisor.com
+    pitch: str = ""
+    fact_used: str = ""
+    badges: Badges | None = None
+
+
+class FindCustomersResponse(BaseModel):
+    request: AnalyzeRequest
+    competitors_checked: int
+    pages_read: int
+    summary: str                      # e.g. "3 of 5 competitors had readable reviews, 4 gaps verified"
+    gaps: list[Gap]
+    source: Literal["live", "cache", "sample"] = "live"

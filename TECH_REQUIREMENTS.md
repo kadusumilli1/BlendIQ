@@ -46,6 +46,8 @@ Owner sentences (score denominator): markdown stripped, split on `.!?` and newli
 | GET | `/health` | none | `{"ok": true, "anthropic_key": bool, "tavily_key": bool}` (booleans only, never key values) |
 | GET | `/api/sample-run` | none | `AnalyzeResponse` from `data/sample_run.json` |
 | POST | `/api/analyze` | `AnalyzeRequest` | `AnalyzeResponse`; `503` if a key is missing; `422` if the owner site can't be read |
+| POST | `/api/find-customers` | `{request: AnalyzeRequest, competitors}` | `FindCustomersResponse` (verified competitor-review gaps + pitches); `503` no key; `422` no competitors |
+| GET | `/api/sample-leads` | none | `FindCustomersResponse` from `data/sample_leads.json` |
 
 CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`.
 

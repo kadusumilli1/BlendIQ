@@ -1,0 +1,64 @@
+{
+  "request": {
+    "website": "https://juniperstreetcoffee.example",
+    "business_type": "coffee shop",
+    "neighborhood": "East Austin",
+    "city": "Austin",
+    "voice": {
+      "tone_words": ["warm", "neighborly", "unhurried"],
+      "sample": "Pull up a chair. Rosa probably already knows your order.",
+      "never_say": ["artisanal", "best in town", "passionate"],
+      "must_mention": ["Rosa", "since 2014", "Manor Road"]
+    }
+  },
+  "competitors_checked": 5,
+  "pages_read": 6,
+  "summary": "4 of 5 competitors had readable reviews, 4 gaps verified",
+  "gaps": [
+    {
+      "competitor": "Grackle & Grind",
+      "want": "A quiet place to work",
+      "quote": "Loved the latte but the music was so loud I couldn't take a single call.",
+      "review_url": "https://reviews.example/grackle-and-grind/r-1042",
+      "date": "October 2026",
+      "site": "reviews.example",
+      "pitch": "Need a quiet table for a call? Our back room on Manor Road stays music-free until noon, and Rosa will keep your cup full.",
+      "fact_used": "The back room is music-free until noon on weekdays.",
+      "badges": { "no_never_say": true, "uses_must_mention": true }
+    },
+    {
+      "competitor": "Bluebonnet Bean Co.",
+      "want": "Somewhere to park",
+      "quote": "There are only three spots out front and we circled for ten minutes before giving up.",
+      "review_url": "https://reviews.example/bluebonnet-bean/r-0877",
+      "date": "August 2026",
+      "site": "reviews.example",
+      "pitch": "Driving over? We have a free lot behind the shop on Manor Road, so you won't have to circle.",
+      "fact_used": "Free parking lot behind the shop.",
+      "badges": { "no_never_say": true, "uses_must_mention": true }
+    },
+    {
+      "competitor": "Pecan Street Roasters",
+      "want": "Oat milk at no extra charge",
+      "quote": "They charge a dollar extra for oat milk, which adds up when you come every day.",
+      "review_url": "https://reviews.example/pecan-street-roasters/r-0611",
+      "date": "May 2026",
+      "site": "reviews.example",
+      "pitch": "Oat milk is on the house here, every cup, every day, the way it's been since 2014.",
+      "fact_used": "Plant milks are free.",
+      "badges": { "no_never_say": true, "uses_must_mention": true }
+    },
+    {
+      "competitor": "Twelfth Street Espresso",
+      "want": "Open earlier on weekdays",
+      "quote": "Wish they opened before 8, I pass by at 7 every morning on my way to work.",
+      "review_url": "https://reviews.example/twelfth-street-espresso/r-0233",
+      "date": "January 2026",
+      "site": "reviews.example",
+      "pitch": "",
+      "fact_used": "",
+      "badges": null
+    }
+  ],
+  "source": "sample"
+}

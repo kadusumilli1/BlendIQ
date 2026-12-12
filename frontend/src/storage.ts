@@ -1,8 +1,9 @@
-import type { AnalyzeResponse } from "./types";
+import type { AnalyzeResponse, FindCustomersResponse } from "./types";
 
 // The onboarded business lives in this browser only.
 const RUN = "blendiq:run";
 const NAME = "blendiq:name";
+const LEADS = "blendiq:leads";
 
 export function loadWorkspace(): { run: AnalyzeResponse | null; name: string } {
   try {
@@ -25,6 +26,26 @@ export function saveWorkspace(run: AnalyzeResponse, name: string) {
 export function clearWorkspace() {
   localStorage.removeItem(RUN);
   localStorage.removeItem(NAME);
+  localStorage.removeItem(LEADS);
+}
+
+// Leads belong to one business: only return them if they were found for this website.
+export function loadLeads(website: string): FindCustomersResponse | null {
+  try {
+    const raw = localStorage.getItem(LEADS);
+    const leads = raw ? (JSON.parse(raw) as FindCustomersResponse) : null;
+    return leads && leads.request.website === website ? leads : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLeads(leads: FindCustomersResponse) {
+  try {
+    localStorage.setItem(LEADS, JSON.stringify(leads));
+  } catch {
+    // storage full or disabled: leads still show until reload
+  }
 }
 
 export function downloadRun(run: AnalyzeResponse) {

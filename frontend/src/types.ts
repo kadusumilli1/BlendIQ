@@ -39,3 +39,24 @@ export interface AnalyzeResponse {
   rewrites: Rewrite[];
   source: "live" | "cache" | "sample";
 }
+
+// ---------- Find Customers: competitor gaps ----------
+export interface Gap {
+  competitor: string;
+  want: string;
+  quote: string;
+  review_url: string;
+  date: string;
+  site: string;
+  pitch: string;
+  fact_used: string;
+  badges: { no_never_say: boolean; uses_must_mention: boolean } | null;
+}
+export interface FindCustomersResponse {
+  request: AnalyzeRequest;
+  competitors_checked: number;
+  pages_read: number;
+  summary: string;
+  gaps: Gap[];
+  source: "live" | "cache" | "sample";
+}

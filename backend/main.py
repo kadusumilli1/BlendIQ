@@ -10,11 +10,18 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import analyzer, tavily_pipeline
-from backend.models import AnalyzeRequest, AnalyzeResponse
+from backend import analyzer, leads, tavily_pipeline
+from backend.models import AnalyzeRequest, AnalyzeResponse, FindCustomersRequest, FindCustomersResponse
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE_RUN = ROOT / "data" / "sample_run.json"
+SAMPLE_LEADS = ROOT / "data" / "sample_leads.json"
+
+
+def _require_keys() -> None:
+    missing = [k for k in ("ANTHROPIC_API_KEY", "TAVILY_API_KEY") if not os.getenv(k)]
+    if missing:
+        raise HTTPException(503, f"Missing {', '.join(missing)} in .env. Use the sample data meanwhile.")
 load_dotenv(ROOT / ".env")
 
 app = FastAPI(title="BlendIQ", version="0.1.0")
@@ -67,3 +74,16 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
         rewrites=rewrites,
         source="cache" if (c1 and c2) else "live",
     )
+
+
+@app.get("/api/sample-leads", response_model=FindCustomersResponse)
+def sample_leads() -> FindCustomersResponse:
+    return FindCustomersResponse.model_validate(json.loads(SAMPLE_LEADS.read_text()))
+
+
+@app.post("/api/find-customers", response_model=FindCustomersResponse)
+def find_customers(body: FindCustomersRequest) -> FindCustomersResponse:
+    _require_keys()
+    if not body.competitors:
+        raise HTTPException(422, "No competitors yet. Run the analysis first.")
+    return leads.find_customers(body.request, body.competitors)
