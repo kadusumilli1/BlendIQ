@@ -6,7 +6,8 @@ export interface Draft {
   name: string; // display only, kept in the browser (not part of the API contract)
   website: string;
   businessType: string;
-  neighborhood: string;
+  neighborhood: string; // a neighborhood name or a street address; both go to the API's `neighborhood`
+  place: "area" | "address"; // which one the owner typed (display only)
   city: string;
   tone: string;
   sample: string;
@@ -15,7 +16,7 @@ export interface Draft {
 }
 
 export const emptyDraft: Draft = {
-  name: "", website: "", businessType: "coffee shop", neighborhood: "East Austin", city: "Austin",
+  name: "", website: "", businessType: "coffee shop", neighborhood: "East Austin", place: "area", city: "Austin",
   tone: "", sample: "", neverSay: "", mustMention: "",
 };
 
@@ -42,6 +43,7 @@ export function fromRequest(r: AnalyzeRequest, name = ""): Draft {
     website: r.website,
     businessType: r.business_type,
     neighborhood: r.neighborhood,
+    place: /^\d/.test(r.neighborhood.trim()) ? "address" : "area",
     city: r.city,
     tone: r.voice.tone_words.join(", "),
     sample: r.voice.sample,

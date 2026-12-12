@@ -299,3 +299,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em
 @media (max-width: 480px) {
   .week { gap: 4px; }
 }
+
+/* Field hints and the address / neighborhood choice */
+.hint { font-size: 0.82rem; font-weight: 400; color: var(--muted); line-height: 1.4; }
+.voice-intro { margin: 0 0 10px; max-width: 64ch; }
+.place { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 4px 0 10px; }
+.place-q { font-size: 0.88rem; font-weight: 600; }
+label.choice { flex-direction: row; align-items: center; gap: 7px; margin: 0; font-weight: 400; font-size: 0.94rem; cursor: pointer; }
+label.choice input { accent-color: var(--accent); margin: 0; }
+.place-hint { margin: -4px 0 0; }

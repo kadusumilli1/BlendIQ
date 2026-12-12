@@ -31,7 +31,8 @@ export default function InputForm({ initial, run, loading, onSubmit, onLoadSaved
         </div>
         <BusinessFields draft={draft} onChange={setDraft} />
         <fieldset>
-          <legend>Your voice</legend>
+          <legend>How your rewrites should sound</legend>
+          <p className="hint voice-intro">Optional. These settings only change the lines Claude writes for you. Leave them blank for a neutral tone.</p>
           <VoiceFields draft={draft} onChange={setDraft} />
         </fieldset>
         <div className="actions">
