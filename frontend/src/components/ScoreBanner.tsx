@@ -9,8 +9,12 @@ export default function ScoreBanner({ result }: { result: AnalyzeResponse }) {
         <span className="score-num">{score}</span>
         <span className="score-label">/100 sounds like everyone else</span>
       </div>
+      <div className="meter" aria-hidden><span style={{ width: `${score}%` }} /></div>
       <p>{shared.length} of {owner_sentence_count} of your sentences match a competitor.</p>
-      <p className="muted">{read_status.summary}{source !== "live" && ` · ${source} run`}</p>
+      <p className="muted">
+        <span className="pill tavily">⌕ Tavily</span> {read_status.summary}
+        {source !== "live" && ` · ${source} run`}
+      </p>
     </section>
   );
 }
