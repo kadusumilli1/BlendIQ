@@ -50,14 +50,14 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
 
 ## Find Customers (`backend/leads.py`)
 
-Reads public reviews of the competitors already found and shows what their customers complained about.
+Reads public reviews of the competitors already found and shows what their customers complained about. Each competitor runs its own search → read → gaps → pitches pipeline in parallel (thread pool), and the owner's site is read alongside, so a run takes about as long as the slowest competitor (~10s, down from ~28s).
 
 | Step | Calls | What code enforces |
 |---|---|---|
 | Find reviews | 1 Tavily `search` per competitor (`"{name} {city} reviews"`, Tripadvisor + Yelp only) | Title must contain the competitor's full name; listing and search pages are dropped. |
-| Read | 1 Tavily `extract` (Tripadvisor pages); Yelp uses search snippets because its extract fails | Pages under 300 characters are dropped. |
-| Gaps | 1 Claude call: complaints quoted exactly, with the review link and date | `verify_gaps()` keeps a gap only if the quote is in that competitor's fetched text. The link must be that page or printed on it, else it falls back to the page. A date not on the page is cleared. The competitor name comes from code. Newest first. |
-| Pitches | 1 Claude call: answer each gap from the owner's own site facts | Empty when no site fact directly solves the complaint. Badges from `badges_for()`. |
+| Read | 1 Tavily `extract` per competitor (its Tripadvisor page); Yelp uses search snippets because its extract fails | Pages under 300 characters are dropped. |
+| Gaps | 1 Claude call per competitor (up to 3 gaps each): complaints quoted exactly, with the review link and date | `verify_gaps()` keeps a gap only if the quote is in that competitor's fetched text. The link must be that page or printed on it, else it falls back to the page. A date not on the page is cleared. The competitor name comes from code. Merged newest first, 8 max. |
+| Pitches | 1 Claude call per competitor: answer each gap from the owner's own site facts | Empty when no site fact directly solves the complaint. Badges from `badges_for()`. |
 
 Reddit and X were tested as sources (2026-12-12): Tavily returns no Reddit results and Reddit's public search returns 403, so they are not used.
 

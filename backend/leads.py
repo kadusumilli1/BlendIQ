@@ -8,6 +8,7 @@ text Tavily returned for that competitor and its link points at that page.
 """
 import json
 import re
+from concurrent.futures import Future, ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from backend.analyzer import badges_for, normalize, quote_in
@@ -23,6 +24,7 @@ EXTRACTABLE = ("tripadvisor.com",)
 LISTING_HINTS = ("/search", "find_desc", "/Restaurants-", "/Attractions-")
 MIN_QUOTE_WORDS = 4
 MAX_GAPS = 8
+PER_COMPETITOR = 3      # gaps kept per competitor before the newest-first merge
 
 
 def _host(url: str) -> str:
@@ -40,35 +42,30 @@ def is_review_page(url: str) -> bool:
     return any(host.endswith(d) for d in REVIEW_DOMAINS) and not any(h in url for h in LISTING_HINTS)
 
 
-def collect_reviews(competitors: list[Competitor], city: str) -> tuple[dict[str, tuple[str, str]], bool]:
-    """Returns ({url: (competitor name, text)}, all_from_cache).
+def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], bool]:
+    """One competitor's review text: ({url: (name, text)}, from_cache).
 
     Text is the extracted page for Tripadvisor and the search snippet for Yelp.
     """
     texts: dict[str, tuple[str, str]] = {}
-    to_extract: dict[str, str] = {}
-    all_cached = True
-    for c in competitors:
-        kw = dict(query=f"{c.name} {city} reviews", include_domains=REVIEW_DOMAINS, max_results=5)
-        raw, hit = _cached("reviewsearch", kw, lambda: _tavily().search(**kw))
-        all_cached &= hit
-        for r in raw.get("results", []):
-            url = r["url"]
-            if not (is_review_page(url) and names_match(c.name, r.get("title", ""))):
-                continue
-            if _host(url).endswith(EXTRACTABLE):
-                to_extract.setdefault(c.name, url)        # first matching page per competitor
-            elif r.get("content"):
-                texts[url] = (c.name, r["content"])
-    if to_extract:
-        urls = sorted(to_extract.values())
-        raw, hit = _cached("reviewextract", urls, lambda: _tavily().extract(urls=urls, format="markdown"))
-        all_cached &= hit
-        by_url = {r["url"]: r.get("raw_content") or "" for r in raw.get("results", [])}
-        for name, url in to_extract.items():
-            if len(by_url.get(url, "")) >= THIN_CHARS:
-                texts[url] = (name, by_url[url])
-    return texts, all_cached
+    kw = dict(query=f"{c.name} {city} reviews", include_domains=REVIEW_DOMAINS, max_results=5)
+    raw, cached = _cached("reviewsearch", kw, lambda: _tavily().search(**kw))
+    page = ""
+    for r in raw.get("results", []):
+        url = r["url"]
+        if not (is_review_page(url) and names_match(c.name, r.get("title", ""))):
+            continue
+        if _host(url).endswith(EXTRACTABLE):
+            page = page or url                            # first matching page
+        elif r.get("content"):
+            texts[url] = (c.name, r["content"])
+    if page:
+        ex, hit = _cached("reviewextract", [page], lambda: _tavily().extract(urls=[page], format="markdown"))
+        cached &= hit
+        text = next((r.get("raw_content") or "" for r in ex.get("results", [])), "")
+        if len(text) >= THIN_CHARS:
+            texts[page] = (c.name, text)
+    return texts, cached
 
 
 def verify_gaps(drafts: list[GapDraft], texts: dict[str, tuple[str, str]]) -> list[Gap]:
@@ -99,7 +96,7 @@ def _year(g: Gap) -> int:
     return int(m.group()) if m else 0
 
 
-def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]]) -> list[Gap]:
+def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]], limit: int = MAX_GAPS) -> list[Gap]:
     if not texts:
         return []
     blocks = "\n\n".join(f"=== COMPETITOR: {name} | {url} ===\n{text}" for url, (name, text) in texts.items())
@@ -110,9 +107,9 @@ def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]]) -> list[Ga
         "Skip praise and one-off rudeness. For each, copy the complaint EXACTLY as written, "
         "character for character. Set review_url to the link of that specific review if one "
         "is printed next to it, else the page URL from the header. Copy the date as printed "
-        f"if one is shown near it, else leave it empty. At most {MAX_GAPS}.\n\n{blocks}"
+        f"if one is shown near it, else leave it empty. At most {limit}.\n\n{blocks}"
     )
-    return verify_gaps(ask_json(prompt, GapList).gaps, texts)
+    return verify_gaps(ask_json(prompt, GapList).gaps, texts)[:limit]
 
 
 def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRequest) -> list[Gap]:
@@ -140,18 +137,29 @@ def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRe
     return gaps
 
 
+def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[int, list[Gap], bool]:
+    """search -> read -> gaps -> pitches for one competitor. Returns (pages read, gaps, from_cache)."""
+    texts, cached = reviews_for(c, req.city)
+    gaps = find_gaps(req, texts, PER_COMPETITOR)
+    gaps = add_pitches(gaps, req.website, owner.result()[0].get(req.website, ""), req)
+    return len(texts), gaps, cached
+
+
 def find_customers(req: AnalyzeRequest, competitors: list[Competitor]) -> FindCustomersResponse:
-    texts, c1 = collect_reviews(competitors, req.city)
-    gaps = find_gaps(req, texts)
-    pages, _, c2 = read_sites(req.website, competitors)   # same call as /api/analyze, so usually cached
-    gaps = add_pitches(gaps, req.website, pages.get(req.website, ""), req)
-    with_reviews = len({name for name, _ in texts.values()})
+    """Every competitor runs its own pipeline in parallel; the owner's site is read alongside."""
+    with ThreadPoolExecutor(max_workers=len(competitors) + 1) as pool:
+        owner = pool.submit(lambda: read_sites(req.website, competitors))   # same call as /api/analyze, usually cached
+        runs = list(pool.map(lambda c: _one_competitor(c, req, owner), competitors))
+    gaps = sorted((g for _, gs, _ in runs for g in gs), key=_year, reverse=True)[:MAX_GAPS]
+    pages = sum(n for n, _, _ in runs)
+    with_reviews = sum(1 for n, _, _ in runs if n)
+    all_cached = all(c for _, _, c in runs) and owner.result()[2]
     return FindCustomersResponse(
         request=req,
         competitors_checked=len(competitors),
-        pages_read=len(texts),
+        pages_read=pages,
         summary=(f"{with_reviews} of {len(competitors)} competitors had readable reviews, "
                  f"{len(gaps)} gap{'s' if len(gaps) != 1 else ''} verified"),
         gaps=gaps,
-        source="cache" if (c1 and c2) else "live",
+        source="cache" if all_cached else "live",
     )
