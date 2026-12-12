@@ -62,7 +62,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spac
 }
 .brand { padding: 0 10px 6px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-.logo-mark { width: 24px; height: 33px; flex: none; }
+.logo-mark { width: 32px; height: 32px; flex: none; }
 .logo-word { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
 .logo-word span { font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
 .brand-sub { margin: 8px 0 0; font-size: 0.8rem; line-height: 1.4; color: var(--muted); }
