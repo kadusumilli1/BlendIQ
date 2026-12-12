@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { analyze, loadSavedRun } from "./api";
-import type { AnalyzeRequest, AnalyzeResponse } from "./types";
+import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
+import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
+import { clearWorkspace, loadWorkspace, saveWorkspace } from "./storage";
 import Sidebar from "./components/Sidebar";
+import Onboarding from "./components/Onboarding";
+import AnalyzeProgress from "./components/AnalyzeProgress";
 import Overview from "./components/Overview";
 import InputForm from "./components/InputForm";
 import ScoreBanner from "./components/ScoreBanner";
@@ -19,20 +23,29 @@ function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
 
+const saved = loadWorkspace();
+
 export default function App() {
-  const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  const [result, setResult] = useState<AnalyzeResponse | null>(saved.run);
+  const [name, setName] = useState(saved.name);
+  const [draft, setDraft] = useState<Draft>(saved.run ? fromRequest(saved.run.request, saved.name) : emptyDraft);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [page, setPage] = useState<Page>("overview");
   const [done, setDone] = useState<Set<number>>(new Set());
 
-  async function run(task: () => Promise<AnalyzeResponse>, then?: Page) {
+  async function run(task: () => Promise<AnalyzeResponse>, displayName: string) {
     setLoading(true);
     setError("");
     try {
-      setResult(await task());
+      const r = await task();
+      setResult(r);
+      setName(displayName);
+      setDraft(fromRequest(r.request, displayName));
+      saveWorkspace(r, displayName);
       setDone(new Set());
-      if (then) setPage(then);
+      setPage("overview");
+      window.scrollTo({ top: 0 });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -40,8 +53,30 @@ export default function App() {
     }
   }
 
-  // Open on the saved run so the dashboard is never empty (works with no backend).
-  useEffect(() => { run(loadSavedRun); }, []);
+  const runLive = (d: Draft) => run(() => analyze(toRequest(d)), d.name.trim());
+  const runSample = () => run(loadSavedRun, "");
+
+  function reset() {
+    clearWorkspace();
+    setResult(null);
+    setName("");
+    setDraft(emptyDraft);
+    setError("");
+    setPage("overview");
+  }
+
+  if (!result) {
+    return (
+      <Onboarding
+        draft={draft}
+        onDraft={setDraft}
+        loading={loading}
+        error={error}
+        onRun={() => runLive(draft)}
+        onSample={runSample}
+      />
+    );
+  }
 
   function navigate(p: Page) {
     setPage(p);
@@ -56,28 +91,30 @@ export default function App() {
     });
   }
 
-  const req = result?.request;
+  const r = result;
+  const req = r.request;
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   function body() {
-    if (page === "settings") {
-      return (
-        <InputForm
-          loading={loading}
-          onSubmit={(r: AnalyzeRequest) => run(() => analyze(r), "overview")}
-          onLoadSaved={() => run(loadSavedRun, "overview")}
-        />
-      );
-    }
-    if (!result) {
-      return <section className="card empty-state"><p className="muted">{loading ? "Loading your workspace…" : "No analysis yet."}</p></section>;
-    }
+    if (loading) return <section className="card"><AnalyzeProgress website={toRequest(draft).website} /></section>;
     switch (page) {
-      case "overview": return <Overview result={result} done={done} onToggle={toggle} onNavigate={navigate} />;
-      case "intel": return <><ScoreBanner result={result} /><SharedLines shared={result.shared} ownerUrl={result.request.website} /></>;
-      case "competitors": return <CompetitorsPage result={result} />;
-      case "strategy": return <Rewrites rewrites={result.rewrites} />;
-      case "calendar": return <CalendarPage result={result} />;
+      case "overview": return <Overview result={r} done={done} onToggle={toggle} onNavigate={navigate} />;
+      case "intel": return <><ScoreBanner result={r} /><SharedLines shared={r.shared} ownerUrl={req.website} /></>;
+      case "competitors": return <CompetitorsPage result={r} />;
+      case "strategy": return <Rewrites rewrites={r.rewrites} />;
+      case "calendar": return <CalendarPage result={r} />;
+      case "settings":
+        return (
+          <InputForm
+            key={req.website + r.score}
+            initial={draft}
+            run={r}
+            loading={loading}
+            onSubmit={(d) => { setDraft(d); runLive(d); }}
+            onLoadSaved={runSample}
+            onReset={reset}
+          />
+        );
       default: return <ComingSoon title={LABEL[page]} />;
     }
   }
@@ -88,28 +125,33 @@ export default function App() {
       <main className="main">
         <header className="topbar">
           <div>
-            <p className="biz">{req ? host(req.website) : "Your business"}</p>
+            <p className="biz">{name || host(req.website)}</p>
             <p className="biz-sub">
-              {req ? `${req.neighborhood}, ${req.city} · ${req.business_type}` : "Add your website to begin"}
-              {result && result.source !== "live" && <span className="pill quiet">{result.source} data</span>}
+              {`${req.neighborhood}, ${req.city} · ${req.business_type}`}
+              {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
           </div>
-          <button type="button" className="btn primary lg" onClick={() => navigate("settings")}>✧ Analyze my site</button>
+          <button type="button" className="btn primary lg" onClick={() => navigate("settings")}>✧ Re-run analysis</button>
         </header>
 
-        {page === "overview" ? (
-          <div className="hello">
-            <p className="eyebrow">{today}</p>
-            <h1>{greeting()}.</h1>
-            <p className="muted lead">Here's what Claude and Tavily found for you today.</p>
-          </div>
-        ) : (
-          <div className="hello">
-            <p className="eyebrow">{today}</p>
+        <div className="hello">
+          <p className="eyebrow">{today}</p>
+          {page === "overview" ? (
+            <>
+              <h1>{greeting()}{name ? `, ${name.split(" ")[0]}` : ""}.</h1>
+              <p className="muted lead">Here's what Claude and Tavily found for you today.</p>
+            </>
+          ) : (
             <h1>{LABEL[page]}</h1>
-          </div>
-        )}
+          )}
+        </div>
 
+        {r.source === "sample" && page === "overview" && (
+          <p className="notice">
+            You're exploring sample data.{" "}
+            <button type="button" className="link" onClick={reset}>Onboard your business →</button>
+          </p>
+        )}
         {error && <p className="error" role="alert">{error}</p>}
         {body()}
       </main>

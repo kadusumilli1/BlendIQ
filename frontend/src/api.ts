@@ -24,3 +24,11 @@ export async function loadSavedRun(): Promise<AnalyzeResponse> {
   }
   return bundledSample as AnalyzeResponse;
 }
+
+export interface Health { ok: boolean; anthropic_key: boolean; tavily_key: boolean }
+
+export async function health(): Promise<Health> {
+  const res = await fetch("/health");
+  if (!res.ok) throw new Error(`Health check failed (${res.status})`);
+  return res.json();
+}

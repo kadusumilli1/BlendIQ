@@ -206,6 +206,38 @@ blockquote.owner a { color: var(--clay-deep); }
 .agenda li.empty { color: var(--muted); }
 .agenda-date { flex: none; width: 110px; font-weight: 600; }
 
+/* ---------- Onboarding & progress ---------- */
+.onboard { min-height: 100vh; display: grid; place-items: center; padding: 40px 16px;
+  background: radial-gradient(1200px 600px at 10% -10%, var(--clay-tint), transparent 60%),
+              radial-gradient(900px 500px at 110% 110%, var(--tavily-tint), transparent 60%), var(--bg); }
+.onboard-card { width: min(720px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 40px 44px; box-shadow: 0 20px 60px rgba(20, 20, 19, 0.06); }
+.onboard-card h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.onboard-card .eyebrow { margin-top: 28px; }
+.onboard-body { margin-top: 24px; }
+.onboard-card .small { margin-top: 18px; }
+.logo.dark { color: var(--ink); font-size: 1.8rem; }
+.notice { background: var(--brief); border-radius: 12px; padding: 12px 16px; margin: 16px 0 0; line-height: 1.5; }
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em; background: var(--panel); padding: 1px 6px; border-radius: 6px; }
+.btn.danger { color: var(--fail); }
+.btn.danger:hover { border-color: var(--fail); }
+
+.progress { padding: 8px 0; }
+.progress h2 { font-size: 1.7rem; margin: 24px 0 8px; }
+.steps { list-style: none; margin: 24px 0 12px; padding: 0; }
+.steps li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); }
+.steps li .pill { margin-left: auto; opacity: 0.5; }
+.steps li.now, .steps li.done { color: var(--ink); }
+.steps li.now .pill, .steps li.done .pill { opacity: 1; }
+.step-dot { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; font-weight: 700; background: var(--panel); color: var(--muted); }
+.steps li.done .step-dot.tavily, .steps li.now .step-dot.tavily { background: var(--tavily); color: #fff; }
+.steps li.done .step-dot.claude, .steps li.now .step-dot.claude { background: var(--clay); color: #fff; }
+.steps li.now .step-dot { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(217, 119, 87, 0); } }
+.steps li.now .step-dot.tavily { animation-name: pulse-t; }
+@keyframes pulse-t { 0%, 100% { box-shadow: 0 0 0 0 rgba(56, 100, 245, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(56, 100, 245, 0); } }
+@media (prefers-reduced-motion: reduce) { .steps li.now .step-dot { animation: none; } }
+@media (max-width: 560px) { .onboard-card { padding: 28px 22px; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
