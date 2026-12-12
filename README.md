@@ -53,9 +53,4 @@ git push -u origin p1-tavily   # and open a PR into main
 
 ## Tavily MCP (optional, for coding agents)
 
-`.mcp.json` registers the official Tavily MCP server for Claude Code in this repo. It reads `TAVILY_API_KEY` from your shell environment (not from `.env`):
-
-```bash
-export TAVILY_API_KEY=...      # add to ~/.zshrc to keep it
-claude                         # approve the "tavily" project server when asked
-```
+`.mcp.json` registers the official Tavily MCP server for Claude Code in this repo. It reads `TAVILY_API_KEY` from your `.env`, so the app and the MCP server share one key. Start `claude` in the repo root and approve the "tavily" project server when asked.

@@ -1,9 +1,8 @@
 {
   "mcpServers": {
     "tavily": {
-      "command": "npx",
-      "args": ["-y", "tavily-mcp@latest"],
-      "env": { "TAVILY_API_KEY": "${TAVILY_API_KEY}" }
+      "command": "sh",
+      "args": ["-c", "set -a; [ -f .env ] && . ./.env; set +a; exec npx -y tavily-mcp@latest"]
     }
   }
 }
