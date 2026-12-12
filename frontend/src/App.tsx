@@ -5,6 +5,7 @@ import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
 import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
 import Sidebar from "./components/Sidebar";
+import AssistantOrb from "./components/AssistantOrb";
 import Onboarding from "./components/Onboarding";
 import AnalyzeProgress from "./components/AnalyzeProgress";
 import Overview from "./components/Overview";
@@ -145,6 +146,7 @@ export default function App() {
         {error && <p className="error" role="alert">{error}</p>}
         {body()}
       </main>
+      <AssistantOrb />
     </div>
   );
 }

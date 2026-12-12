@@ -28,12 +28,12 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     section: "Manage",
     items: [
       { id: "compliance", label: "Compliance" },
-      { id: "assistant", label: "AI Assistant", soon: true },
       { id: "settings", label: "Business & voice" },
     ],
   },
 ];
 
-export const LABEL: Record<Page, string> = Object.fromEntries(
-  NAV.flatMap((s) => s.items.map((i) => [i.id, i.label])),
-) as Record<Page, string>;
+export const LABEL: Record<Page, string> = {
+  ...(Object.fromEntries(NAV.flatMap((s) => s.items.map((i) => [i.id, i.label]))) as Record<Page, string>),
+  assistant: "AI Assistant",
+};

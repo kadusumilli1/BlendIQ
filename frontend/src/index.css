@@ -319,3 +319,36 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 .comp-swatch { width: 36px; height: 36px; border-radius: 4px; flex: none; }
 .pair { align-items: start; }
 @media (max-width: 1040px) { .ov-head { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- AI Assistant orb (bottom right, every page) ----------
+   A paint-chip orb: the competitor chip colours swirl inside a glass bead and glow softly. */
+.orb-dock { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.orb {
+  position: relative; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 28px 6px rgba(201,111,74,.35);
+  animation: orb-glow 3.2s ease-in-out infinite;
+  transition: transform .2s ease;
+}
+.orb:hover { transform: scale(1.06); }
+.orb-core {
+  position: absolute; inset: 5px; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--chip-1), var(--chip-2), var(--chip-5), var(--chip-3), var(--chip-4), var(--chip-1));
+  filter: blur(3px) saturate(1.15);
+  animation: orb-spin 6s linear infinite;
+}
+.orb::after { /* glass highlight */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), rgba(255,255,255,0) 42%);
+}
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 24px 4px rgba(201,111,74,.30); }
+  50%      { box-shadow: 0 0 0 1px rgba(255,255,255,.5) inset, 0 6px 18px rgba(34,50,58,.25), 0 0 34px 10px rgba(111,130,168,.38); }
+}
+@media (prefers-reduced-motion: reduce) { .orb, .orb-core { animation: none; } }
+.orb-panel { width: min(320px, calc(100vw - 48px)); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; box-shadow: 0 12px 32px rgba(34,50,58,.18); }
+.orb-panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.orb-panel p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+.orb-close { margin-left: auto; border: 0; background: none; font-size: 1.3rem; line-height: 1; color: var(--muted); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.orb-close:hover { color: var(--ink); background: var(--panel); }
