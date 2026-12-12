@@ -1,6 +1,6 @@
 import type { Rewrite } from "../types";
 
-// Example plan: spread the Claude rewrites over next week (Mon, Wed, Fri, Sat, ...).
+// Example plan: spread the rewrites over next week (Mon, Wed, Fri, Sat, ...).
 const SLOTS = [0, 2, 4, 5, 1, 3, 6];
 
 export function nextWeek(today = new Date()): Date[] {

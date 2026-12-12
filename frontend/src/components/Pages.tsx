@@ -8,7 +8,7 @@ export function CompetitorsPage({ result }: { result: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Competitors nearby</h3>
-        <span className="pill tavily">Found and read by Tavily</span>
+        <span className="pill">From a web search near you</span>
       </div>
       <p className="muted">{result.read_status.summary}.</p>
       <ul className="comp-list">
@@ -33,7 +33,7 @@ export function CalendarPage({ result }: { result: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Next week</h3>
-        <span className="pill claude">Example plan from your rewrites</span>
+        <span className="pill">Example plan from your rewrites</span>
       </div>
       <ul className="agenda">
         {week.map((d, i) => (

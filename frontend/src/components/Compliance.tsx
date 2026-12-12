@@ -6,9 +6,9 @@ import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 
 const STEPS: readonly Step[] = [
-  { who: "tavily", label: "Searching City of Austin and Texas sites", at: 0 },
-  { who: "tavily", label: "Reading the official pages", at: 3000 },
-  { who: "claude", label: "Listing permits, verifying every quote", at: 8000 },
+  { label: "Searching City of Austin and Texas sites", at: 0 },
+  { label: "Reading the official pages", at: 3000 },
+  { label: "Listing permits, verifying every quote", at: 8000 },
 ];
 
 // Results survive switching pages (not a reload), so coming back doesn't search again.
@@ -145,7 +145,7 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Permits and licenses to check</h3>
-        <span className="pill tavily">Pages read by Tavily, quotes verified</span>
+        <span className="pill">Quoted from official pages</span>
       </div>
       <div className="gap-summary">
         <p className="muted">{result.summary}.</p>
@@ -156,7 +156,7 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
       {error && <p className="error" role="alert">{error}</p>}
       <p className="notice permit-legal">
         <strong>Not legal advice. Confirm with the issuer.</strong> This list may be incomplete. The quotes are
-        checked against the page; the short explanations are written by Claude.
+        checked against the page; the short explanations are generated.
       </p>
       {result.permits.length === 0 && (
         <p className="notice">

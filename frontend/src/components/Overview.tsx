@@ -28,7 +28,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
         </h1>
         <p>
           {shared.length} of your {owner_sentence_count} sentences match a competitor word for word.
-          {rewrites.length > 0 && ` Claude wrote ${rewrites.length} replacements from facts on your own site.`}
+          {rewrites.length > 0 && ` ${rewrites.length} rewrites are ready, each built from a fact on your own site.`}
         </p>
         {rewrites.length > 0 && (
           <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>See the rewrites</button>
@@ -59,14 +59,14 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
           <section className="card">
             <div className="card-head">
               <h3>Next week</h3>
-              <span className="pill claude">Example plan from your rewrites</span>
+              <span className="pill">Example plan</span>
             </div>
             <WeekCalendar rewrites={rewrites} />
             <button type="button" className="btn ghost sm" onClick={() => onNavigate("calendar")}>Open calendar</button>
           </section>
         </div>
 
-        <aside className="ov-side">
+        <aside className="ov-side card">
           <section>
             <h3>This run</h3>
             <ul className="facts">
@@ -81,14 +81,14 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
                 <button type="button" className="fact" onClick={() => onNavigate("competitors")}>
                   <span className="fact-label">Competitors</span>
                   <span className="fact-num">{competitors.length}</span>
-                  <span className="fact-sub tavily-text">Tavily read {read_status.competitors_read} of {read_status.competitors_total} sites</span>
+                  <span className="fact-sub">{read_status.competitors_read} of {read_status.competitors_total} sites read</span>
                 </button>
               </li>
               <li>
                 <button type="button" className="fact" onClick={() => onNavigate("strategy")}>
                   <span className="fact-label">Rewrites</span>
                   <span className="fact-num">{rewrites.length}</span>
-                  <span className="fact-sub claude-text">Written by Claude, each cites your site</span>
+                  <span className="fact-sub">Each cites your site</span>
                 </button>
               </li>
               <li>

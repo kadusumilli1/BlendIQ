@@ -28,10 +28,6 @@ export default function Sidebar({ page, onNavigate }: Props) {
           </div>
         ))}
       </nav>
-      <div className="legend" aria-label="Color key">
-        <p><span className="key tavily" aria-hidden />Blue: found on the web by Tavily</p>
-        <p><span className="key claude" aria-hidden />Clay: written by Claude</p>
-      </div>
     </aside>
   );
 }

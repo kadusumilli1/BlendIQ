@@ -25,7 +25,7 @@
   margin: 0 0 14px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: var(--clay-tint);
+  background: var(--panel);
 }
 
 .event-idea .after {

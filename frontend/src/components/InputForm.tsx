@@ -27,16 +27,16 @@ export default function InputForm({ initial, run, loading, onSubmit, onLoadSaved
       <form className="card" onSubmit={submit}>
         <div className="card-head">
           <h3>Your business</h3>
-          <span className="pill tavily">Tavily finds and reads 5 nearby competitors</span>
+          <span className="pill">Compared with 5 nearby competitors</span>
         </div>
         <BusinessFields draft={draft} onChange={setDraft} />
         <fieldset>
           <legend>How your rewrites should sound</legend>
-          <p className="hint voice-intro">Optional. These settings only change the lines Claude writes for you. Leave them blank for a neutral tone.</p>
+          <p className="hint voice-intro">Optional. These settings only change the rewrites. Leave them blank for a neutral tone.</p>
           <VoiceFields draft={draft} onChange={setDraft} />
         </fieldset>
         <div className="actions">
-          <button type="submit" className="btn primary" disabled={loading}>{loading ? "Tavily is reading, Claude is comparing…" : "Re-run analysis"}</button>
+          <button type="submit" className="btn primary" disabled={loading}>{loading ? "Checking…" : "Re-run analysis"}</button>
           <button type="button" className="btn ghost" disabled={loading} onClick={onLoadSaved}>Load saved run</button>
         </div>
       </form>

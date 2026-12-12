@@ -41,8 +41,8 @@ export default function Onboarding({ draft, onDraft, loading, error, onRun, onSa
             <h1>{step === 1 ? "Which business should we check?" : "How do you sound? (optional)"}</h1>
             <p className="muted lead">
               {step === 1
-                ? "Tavily finds 5 competitors near you and reads their sites. Claude finds the lines you share with them."
-                : "Claude rewrites your shared lines in this voice, using only facts from your own site. Leave it blank for a neutral tone."}
+                ? "We find 5 competitors near you, read their websites and show the lines you share with them."
+                : "Your shared lines are rewritten in this voice, using only facts from your own site. Leave it blank for a neutral tone."}
             </p>
 
             {h === "down" && <p className="notice">The backend isn't reachable. Start it with <code>uvicorn backend.main:app --port 8000</code>.</p>}

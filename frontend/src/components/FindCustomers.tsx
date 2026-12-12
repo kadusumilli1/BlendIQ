@@ -6,10 +6,10 @@ import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
 import { ExampleBlock, useExample } from "./Example";
 
 const STEPS: readonly Step[] = [
-  { who: "tavily", label: "Finding your competitors' review pages", at: 0 },
-  { who: "tavily", label: "Reading their reviews", at: 5000 },
-  { who: "claude", label: "Pulling out complaints, verifying every quote", at: 10000 },
-  { who: "claude", label: "Writing how you can answer each one", at: 20000 },
+  { label: "Finding your competitors' review pages", at: 0 },
+  { label: "Reading their reviews", at: 5000 },
+  { label: "Pulling out complaints, verifying every quote", at: 10000 },
+  { label: "Writing how you can answer each one", at: 20000 },
 ];
 
 
@@ -31,8 +31,8 @@ function GapItem({ gap, copied, onCopy }: { gap: Gap; copied: boolean; onCopy: (
           <p className="after">{gap.pitch}</p>
           <p className="muted small">Fact used: {gap.fact_used}</p>
           <div className="row">
-            {gap.badges && <Badge ok={gap.badges.no_never_say} label="No never-say words" />}
-            {gap.badges && <Badge ok={gap.badges.uses_must_mention} label="Uses a must-mention" />}
+            {gap.badges && <Badge ok={gap.badges.no_never_say} label="Avoids your banned words" />}
+            {gap.badges && <Badge ok={gap.badges.uses_must_mention} label="Mentions your detail" />}
             <button type="button" className="btn ghost sm" onClick={onCopy}>{copied ? "Copied" : "Copy"}</button>
           </div>
         </div>
@@ -114,7 +114,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>What their customers want</h3>
-        <span className="pill tavily">Reviews read by Tavily, quotes verified</span>
+        <span className="pill">Quoted from public reviews</span>
       </div>
       <div className="gap-summary">
         <p className="muted">

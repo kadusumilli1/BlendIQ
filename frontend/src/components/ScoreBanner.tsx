@@ -12,7 +12,7 @@ export default function ScoreBanner({ result }: { result: AnalyzeResponse }) {
       <div className="meter" aria-hidden><span style={{ width: `${score}%` }} /></div>
       <p>{shared.length} of {owner_sentence_count} of your sentences match a competitor.</p>
       <p className="muted">
-        <span className="pill tavily">Tavily</span> {read_status.summary}
+        {read_status.summary}
         {source !== "live" && ` · ${source} run`}
       </p>
     </section>

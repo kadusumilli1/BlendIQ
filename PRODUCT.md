@@ -28,7 +28,7 @@ Claude finds and writes; plain code decides what is true. Every quote, lead, sco
 
 ## Brand Commitments
 - Name: BlendIQ. The owner's own voice (tone words, never-say, must-mention) governs every generated line.
-- Tavily blue marks web-sourced data; Claude clay marks generated content.
+- The UI never names Claude or Tavily. Neutral palette, one blue accent (#0071e3) for actions only, system font (decided 2026-12-12).
 
 ## Evidence on Hand
 - `data/sample_run.json`: a fictional sample run on `.example` domains.

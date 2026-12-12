@@ -6,10 +6,10 @@ import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 
 const STEPS: readonly Step[] = [
-  { who: "tavily", label: "Searching neighborhood events", at: 0 },
-  { who: "tavily", label: "Reading event pages", at: 4000 },
-  { who: "claude", label: "Picking fits for your shop", at: 9000 },
-  { who: "claude", label: "Verifying every quote", at: 16000 },
+  { label: "Searching neighborhood events", at: 0 },
+  { label: "Reading event pages", at: 4000 },
+  { label: "Picking fits for your shop", at: 9000 },
+  { label: "Verifying every quote", at: 16000 },
 ];
 
 const CACHE_PREFIX = "blendiq:events:v1:";
@@ -155,7 +155,7 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Community events near you</h3>
-        <span className="pill tavily">Events read by Tavily, quotes verified</span>
+        <span className="pill">Quoted from event pages</span>
       </div>
       <div className="gap-summary">
         <p className="muted">{data.summary}.</p>

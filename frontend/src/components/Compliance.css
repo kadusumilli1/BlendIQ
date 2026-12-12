@@ -7,7 +7,7 @@
 .permit blockquote { max-width: 75ch; }
 .permit-agent { margin: 4px 0 8px; gap: 8px; cursor: not-allowed; }
 .permit-agent .soon { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
-.special { margin-top: 18px; padding: 18px 20px; border-radius: 14px; background: var(--clay-tint); }
+.special { margin-top: 18px; padding: 18px 20px; border-radius: var(--r-lg); background: var(--panel); }
 .special h4 { margin: 0 0 6px; font-size: 1.1rem; }
 .special-form { display: flex; gap: 10px; margin-top: 12px; }
 .special-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--card, #fff); }

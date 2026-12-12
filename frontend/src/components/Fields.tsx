@@ -44,7 +44,7 @@ export function VoiceFields({ draft, onChange }: Props) {
       <div className="fields">
         <label>3 words for how you sound
           <input placeholder="warm, neighborly, unhurried" value={draft.tone} onChange={set("tone")} />
-          <span className="hint">Claude writes in this tone.</span>
+          <span className="hint">Rewrites use this tone.</span>
         </label>
         <label>Words to avoid
           <input placeholder="artisanal, best in town" value={draft.neverSay} onChange={set("neverSay")} />
@@ -57,7 +57,7 @@ export function VoiceFields({ draft, onChange }: Props) {
       </div>
       <label>Something you wrote yourself
         <textarea rows={2} placeholder="Pull up a chair. We probably already know your order." value={draft.sample} onChange={set("sample")} />
-        <span className="hint">A line from your menu board, Instagram or a sign. Claude copies its style.</span>
+        <span className="hint">A line from your menu board, Instagram or a sign. Rewrites follow its style.</span>
       </label>
     </>
   );
