@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { askPermits, findPermits, loadSamplePermits } from "../api";
 import type { AnalyzeResponse, Permit, PermitsResponse } from "../types";
 import "./Compliance.css";
+import { ExampleBlock, useExample } from "./Example";
 
 // One request runs every step on the server; timings are estimates so the owner sees what's happening.
 const STEPS = [
@@ -132,6 +133,8 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
     return () => { live = false; };
   }, [isSample]);
 
+  const example = useExample(!isSample && !!result && result.permits.length === 0, loadSamplePermits);
+
   async function search() {
     if (isSample) return;
     setLoading(true);
@@ -187,6 +190,11 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
         </p>
       )}
       {result.permits.map((p) => <PermitItem key={p.name} permit={p} />)}
+      {example && (
+        <ExampleBlock what="verified permits">
+          {example.permits.map((p) => <PermitItem key={`ex-${p.name}`} permit={p} />)}
+        </ExampleBlock>
+      )}
       <SpecialRequest run={run} isSample={isSample} />
     </section>
   );

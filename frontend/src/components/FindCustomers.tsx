@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { findCustomers, loadSampleLeads } from "../api";
 import { leadsKey, loadLeads, saveLeads } from "../storage";
 import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
+import { ExampleBlock, useExample } from "./Example";
 
 // One request runs every step on the server; timings are estimates so the owner sees what's happening.
 const STEPS = [
@@ -84,6 +85,10 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     loadSampleLeads().then((l) => { if (live) setLeads(l); });
     return () => { live = false; };
   }, [isSample]);
+
+  // A live run with nothing verified shows the labeled example below it, so a demo is never blank.
+  const example = useExample(
+    !isSample && !!leads && leads.gaps.length === 0 && (leads.praise ?? []).length === 0, loadSampleLeads);
 
   async function search() {
     if (isSample) return;
@@ -170,6 +175,13 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
             </article>
           ))}
         </>
+      )}
+      {example && (
+        <ExampleBlock what="verified competitor gaps">
+          {example.gaps.map((g, i) => (
+            <GapItem key={`ex-${g.quote}`} gap={g} copied={copied === 100 + i} onCopy={() => copy(g.pitch, 100 + i)} />
+          ))}
+        </ExampleBlock>
       )}
       <p className="muted small gap-foot">
         BlendIQ never posts or contacts anyone for you. Use these lines on your site, menu board or socials.

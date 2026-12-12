@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { findEvents, loadSampleEvents } from "../api";
 import type { AnalyzeResponse, CommunityEvent, EventsResponse } from "../types";
 import "./CommunityEvents.css";
+import { ExampleBlock, useExample } from "./Example";
 
 const STEPS = [
   { who: "tavily", label: "Searching neighborhood events", at: 0 },
@@ -115,6 +116,8 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
     };
   }, [isSample]);
 
+  const example = useExample(!isSample && !!data && data.events.length === 0, loadSampleEvents);
+
   async function search() {
     if (isSample) return;
     setLoading(true);
@@ -200,6 +203,13 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
       {data.events.map((e, i) => (
         <EventItem key={`${e.name}-${e.source_url}`} event={e} copied={copied === i} onCopy={() => copy(e.idea, i)} />
       ))}
+      {example && (
+        <ExampleBlock what="verified events">
+          {example.events.map((e, i) => (
+            <EventItem key={`ex-${e.name}`} event={e} copied={copied === 100 + i} onCopy={() => copy(e.idea, 100 + i)} />
+          ))}
+        </ExampleBlock>
+      )}
       <p className="muted small gap-foot">
         BlendIQ never signs you up or contacts organizers. Use these ideas when you reach out.
       </p>
