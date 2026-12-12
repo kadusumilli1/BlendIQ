@@ -21,8 +21,8 @@ Claude finds and writes; plain code decides what is true. Every quote, lead, sco
 - Built for the Claude Community × Tavily Build Day, Track 2 (Main Street). The demo must work from saved data with no keys.
 
 ## Capabilities and Constraints
-- Live today: onboarding, sameness score, side-by-side quotes, rewrites with voice badges, week content plan.
-- Not built: Find Customers, Social Media Studio, Community Events, Compliance, AI Assistant.
+- Live today: onboarding, sameness score, side-by-side quotes, rewrites with voice badges, week content plan, Find Customers (competitor-review gaps), Compliance (sourced permits), Community Events.
+- Not built: Social Media Studio, AI Assistant.
 - The API contract is mirrored in `backend/models.py`, `frontend/src/types.ts` and `data/sample_*.json`; changes go through the integrator in one commit.
 - The app never posts, messages or emails on the owner's behalf. The owner acts; the app drafts.
 

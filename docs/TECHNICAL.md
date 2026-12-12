@@ -27,7 +27,7 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
 
 | Step | Calls | What code enforces |
 |---|---|---|
-| **1 Find** | 1 Tavily `search` (`"{type} {neighborhood} {city}"`, 10 results) + 1 Claude call to pick ≤5 real competitor homepages | Blocklist drops Yelp, Google, maps, delivery apps, news and "best of" lists. The owner's domain is dropped. Claude may only return URLs that were in the search results. |
+| **1 Find** | 2 Tavily searches in parallel + 1 Claude call that picks direct competitor sites and pulls business names out of directories and listicles; then 1 parallel Tavily search per name to find its own site | Blocklist drops Yelp, Google, maps, delivery apps, news, directories and "best of" lists. A chosen URL must come from Tavily results, match the business name in title and domain, and is cut back to the homepage. The owner's domain is dropped. |
 | **2 Read** | 1 Tavily `extract` (owner + 5 URLs, markdown) | Pages under 300 characters count as thin and are excluded. The read status (e.g. "4 of 5 competitors read") is computed in code. |
 | **3 Compare** | 1 Claude call: find owner sentences that match a competitor sentence, quoted exactly | `verify_shared()` keeps a match only if **both** quotes appear in the extracted text after normalization (case, curly quotes, dashes, punctuation, markdown). Invented quotes are dropped. |
 | **4 Rewrite** | 1 Claude call: rewrite each shared line from owner-site facts, in the owner's voice | Each rewrite must name `fact_used` + `source_url`. Badges are computed with whole-word matching: `no_never_say` (no banned word appears) and `uses_must_mention` (at least one required fact appears, or none were given). |
@@ -61,10 +61,19 @@ Reads public reviews of the competitors already found and shows what their custo
 
 Reddit and X were tested as sources (2026-12-12): Tavily returns no Reddit results and Reddit's public search returns 403, so they are not used.
 
+## Compliance (`backend/permits.py`) and Community Events (`backend/events.py`)
+
+Same shape as Find Customers: parallel Tavily searches → one batch extract → one Claude call → code verification.
+
+| Page | Sources | What code enforces |
+|---|---|---|
+| Compliance | Tavily `include_domains` = City of Austin and Texas state sites | `drop_unsourced()`: the permit's `source_url` must be an extracted page, and its quote must be on that page (no link/image markup). Not legal advice; the page says so. |
+| Community Events | Tavily searches limited to the last month | The quote must be on the extracted source page, at least 6 words and more than the event title. A date not printed on the page is cleared. De-duplicated, 8 max. |
+
 ## Frontend
 
 - **Onboarding:** step 1 asks for the business (name, website, type, neighborhood, city). Step 2, voice, is optional (presets, tone, never-say, must-mention, sample). Then one live analysis runs, with a progress view for each step.
-- **Workspace:** the result is saved in `localStorage`. The dashboard shows a daily brief, stat cards, priorities from shared lines, a market radar and a week content plan. Other pages: Market Intelligence (score + side-by-side quotes), Competitors, Marketing Strategy (rewrites + badges + Copy), Content Calendar, Business & voice (edit, re-run, download the run as JSON).
+- **Workspace:** the result is saved in `localStorage`. The dashboard shows a daily brief, stat cards, priorities from shared lines, a market radar and a week content plan. Other pages: Market Intelligence (score + side-by-side quotes), Competitors, Find Customers, Compliance, Community Events, Marketing Strategy (rewrites + badges + Copy), Content Calendar, Business & voice (edit, re-run, download the run as JSON).
 - **Theme:** Claude ivory/clay/serif as the base. Tavily blue marks web-sourced data, Claude clay marks generated content.
 
 ## Reliability
@@ -75,7 +84,7 @@ Reddit and X were tested as sources (2026-12-12): Tavily returns no Reddit resul
 
 ## Testing
 
-`pytest backend` (18 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run and sample-leads contracts, gap verification (invented quotes, unknown links, unseen dates), and the 503 with no keys. `npm run build` type-checks the frontend.
+`pytest backend` (48 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run and sample-leads contracts, gap verification (invented quotes, unknown links, unseen dates), and the 503 with no keys. `npm run build` type-checks the frontend.
 
 ## Roadmap
 

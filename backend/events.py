@@ -12,6 +12,7 @@ from backend.models import AnalyzeRequest, CommunityEvent, EventList, EventsResp
 from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily, is_blocked
 
 MAX_EVENTS = 8
+MIN_QUOTE_WORDS = 6     # a bare event title is not evidence of what the event is
 MAX_PAGES = 5
 MARKUP_BITS = ("](", "![")
 
@@ -86,6 +87,8 @@ def verify_events(drafts: list[CommunityEvent], pages: dict[str, str]) -> list[C
             url, text = raw_url, hit
         quote = e.quote or ""
         if any(b in quote for b in MARKUP_BITS):
+            continue
+        if len(normalize(quote).split()) < MIN_QUOTE_WORDS or normalize(quote) == normalize(e.name):
             continue
         if not quote_in(quote, text):
             continue

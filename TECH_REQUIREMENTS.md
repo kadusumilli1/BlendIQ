@@ -48,6 +48,10 @@ Owner sentences (score denominator): markdown stripped, split on `.!?` and newli
 | POST | `/api/analyze` | `AnalyzeRequest` | `AnalyzeResponse`; `503` if a key is missing; `422` if the owner site can't be read |
 | POST | `/api/find-customers` | `{request: AnalyzeRequest, competitors}` | `FindCustomersResponse` (verified competitor-review gaps + pitches); `503` no key; `422` no competitors |
 | GET | `/api/sample-leads` | none | `FindCustomersResponse` from `data/sample_leads.json` |
+| POST | `/api/permits` | `AnalyzeRequest` | `PermitsResponse`: permits cited from official Austin/Texas pages, each quote verified; `503` no key |
+| GET | `/api/sample-permits` | none | `PermitsResponse` from `data/sample_permits.json` |
+| POST | `/api/events` | `AnalyzeRequest` | `EventsResponse`: upcoming local events with a verified quote, date and idea; `503` no key |
+| GET | `/api/sample-events` | none | `EventsResponse` from `data/sample_events.json` |
 
 CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`.
 

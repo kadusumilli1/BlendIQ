@@ -95,3 +95,10 @@ def test_sample_events_endpoint_and_503_without_keys(monkeypatch):
     body = json.loads(SAMPLE.read_text())["request"]
     res = client.post("/api/events", json=body)
     assert res.status_code == 503
+
+
+def test_title_only_or_short_quote_is_dropped():
+    # A listing page that only prints the event title is not evidence (lead review)
+    title = "Local coffee and food vendors welcome."
+    assert verify_events([draft(name=title, quote=title)], PAGES) == []
+    assert verify_events([draft(quote="vendors welcome")], PAGES) == []
