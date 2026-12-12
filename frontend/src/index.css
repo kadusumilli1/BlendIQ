@@ -111,12 +111,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spac
 }
 .brand { padding: 0 10px 6px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-.logo-mark { width: 44px; height: auto; aspect-ratio: 64 / 52; flex: none; }
+.logo-mark { width: 44px; height: auto; aspect-ratio: 58 / 49; flex: none; }
 .logo-stacked { flex-direction: column; align-items: flex-start; gap: 10px; }
-.logo-stacked .logo-mark { width: 84px; }
+.logo-stacked .logo-mark { width: 79px; margin-left: 1px; } /* ink edges match the B and the Q of the wordmark */
 .logo-word { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
 .logo-word span { font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
-.brand-sub { margin: 6px 0 0; font-size: 0.82rem; line-height: 1.3; color: var(--muted); }
+.brand-sub { margin: 6px 0 0; padding-left: 1px; font-size: 0.82rem; line-height: 1.3; color: var(--muted); } /* 1px lines the S up with the B */
 .nav-section { margin-top: 20px; }
 .nav-label { margin: 0 10px 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .nav-item {
