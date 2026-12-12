@@ -8,7 +8,7 @@ export default function Sidebar({ page, onNavigate }: Props) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <Logo />
+        <Logo stacked />
         <p className="brand-sub">Stand out on Main Street</p>
       </div>
       <nav aria-label="Main">

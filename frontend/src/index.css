@@ -29,6 +29,8 @@
   --chip-4: #97566f;        /* plum */
   --chip-5: #7d9a6a;        /* sage */
   --chip-6: #a07a5a;        /* walnut */
+  --logo-g1: #b9b2a3;       /* logo roofline greys */
+  --logo-g2: #d8d2c5;
 
   --pass: #2e7d4a;
   --fail: #b3261e;
@@ -64,6 +66,8 @@
   --tint-low: #21342a;
   --pass: #6fbf8a;
   --fail: #ef8a80;
+  --logo-g1: #6d6a62;
+  --logo-g2: #8c877b;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -83,6 +87,8 @@
     --tint-low: #21342a;
     --pass: #6fbf8a;
     --fail: #ef8a80;
+    --logo-g1: #6d6a62;
+    --logo-g2: #8c877b;
     color-scheme: dark;
   }
 }
@@ -105,10 +111,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spac
 }
 .brand { padding: 0 10px 6px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
-.logo-mark { width: 32px; height: 32px; flex: none; }
+.logo-mark { width: 44px; height: auto; aspect-ratio: 64 / 52; flex: none; }
+.logo-stacked { flex-direction: column; align-items: flex-start; gap: 10px; }
+.logo-stacked .logo-mark { width: 84px; }
 .logo-word { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
 .logo-word span { font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
-.brand-sub { margin: 6px 0 0 42px; font-size: 0.78rem; line-height: 1.3; color: var(--muted); white-space: nowrap; } /* sits under the wordmark, not the mark */
+.brand-sub { margin: 6px 0 0; font-size: 0.82rem; line-height: 1.3; color: var(--muted); }
 .nav-section { margin-top: 20px; }
 .nav-label { margin: 0 10px 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .nav-item {
@@ -316,6 +324,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em
   .sidebar { position: static; height: auto; padding: 14px 12px 8px; }
   .brand { padding: 0 8px 8px; display: flex; align-items: baseline; gap: 12px; }
   .logo-word { font-size: 1.25rem; }
+  .logo-stacked { flex-direction: row; align-items: center; }
+  .logo-stacked .logo-mark { width: 40px; }
   .brand-sub { margin: 0; }
   nav { display: flex; overflow-x: auto; gap: 4px; }
   .nav-section { display: contents; }
