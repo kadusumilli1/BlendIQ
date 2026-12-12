@@ -6,6 +6,7 @@ import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
 import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
 import Sidebar from "./components/Sidebar";
 import AssistantOrb from "./components/AssistantOrb";
+import BusinessLogo from "./components/BusinessLogo";
 import Onboarding from "./components/Onboarding";
 import AnalyzeProgress from "./components/AnalyzeProgress";
 import Overview from "./components/Overview";
@@ -125,12 +126,15 @@ export default function App() {
       <Sidebar page={page} onNavigate={navigate} />
       <main className="main">
         <header className="topbar">
-          <div>
+          <div className="biz-id">
+            <BusinessLogo website={req.website} name={name || host(req.website)} />
+            <div>
             <p className="biz">{name || host(req.website)}</p>
             <p className="biz-sub">
               {`${req.neighborhood}, ${req.city} · ${req.business_type}`}
               {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
+            </div>
           </div>
           <button type="button" className="btn ghost sm" onClick={() => navigate("settings")}>Edit business and re-run</button>
         </header>

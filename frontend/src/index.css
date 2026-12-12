@@ -406,3 +406,8 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 .theme-switch button:last-child { border-radius: 0 var(--r) var(--r) 0; }
 .theme-switch button.on { background: var(--card); color: var(--ink); border-color: var(--border); }
 @media (max-width: 860px) { .theme-switch { margin: 8px 8px 0; padding-top: 0; max-width: 240px; } }
+
+/* ---------- Owner's business logo, beside the business name ---------- */
+.biz-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.biz-logo { width: 44px; height: 44px; flex: none; border-radius: 10px; object-fit: contain; background: var(--card); border: 1px solid var(--line); padding: 4px; }
+.biz-logo-initial { display: grid; place-items: center; padding: 0; background: var(--accent); color: var(--on-accent); border: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
