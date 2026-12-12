@@ -27,6 +27,12 @@ Not wanted: auto-posting or DMs · leads without a source link · scraping behin
 - [x] C: Community Events page · Cursor (auto) · 6 verified events on 2 pages, seen in browser (c9445dd, 3e66e4e) · git revert
 - [x] Integrate A+B+C, browser check, Codex CLI (gpt-6.1-sol/high) review · Claude (opus/medium) · 51 tests pass, build clean; review 2 fixes in 528d3a8; event cache expiry left open · git revert
 
+## Execution state
+- Branch p4-integration at 3cb9b21 before push. 51 backend tests pass; frontend build clean (both run 2026-12-12 after 528d3a8).
+- Timings and browser checks were seen by the lead in earlier turns; not re-run in this check.
+- Drift check 2026-12-12T20:53Z (Claude opus/medium): clean. Kamal's files edited with Uma's OK; frontend pages built per "you build the page".
+- Drift check 2026-12-12T20:58Z (Codex gpt-6.1-sol/medium, second reader): finding: timing, browser and agent-provenance claims have no evidence it could re-run. Fix: marked them lead-observed above; commits, sample counts (14 permits/4 pages, 6 events/2 pages) and 51 tests confirmed.
+
 ## Brief
 - **Who:** the owner, between tasks, wants new customers without doing marketing.
 - **Mode:** Operate. A scannable list, not a showcase.

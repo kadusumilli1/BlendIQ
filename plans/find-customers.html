@@ -210,7 +210,7 @@ footer{margin-top:3.5rem;padding-top:.8rem;border-top:1px solid var(--rule);font
 }
 </style>
 </head>
-<body data-hash="14e7e784c450" data-repo="BlendIQ">
+<body data-hash="b33a32dc5199" data-repo="BlendIQ">
 <script type="text/plain" id="src">---
 kind: plan
 title: Find Customers
@@ -239,6 +239,12 @@ Not wanted: auto-posting or DMs · leads without a source link · scraping behin
 - [x] B: Compliance page · Claude (sonnet/high) · 14 verified permits on 4 official pages, seen in browser (a2076a3) · git revert
 - [x] C: Community Events page · Cursor (auto) · 6 verified events on 2 pages, seen in browser (c9445dd, 3e66e4e) · git revert
 - [x] Integrate A+B+C, browser check, Codex CLI (gpt-6.1-sol/high) review · Claude (opus/medium) · 51 tests pass, build clean; review 2 fixes in 528d3a8; event cache expiry left open · git revert
+
+## Execution state
+- Branch p4-integration at 3cb9b21 before push. 51 backend tests pass; frontend build clean (both run 2026-12-12 after 528d3a8).
+- Timings and browser checks were seen by the lead in earlier turns; not re-run in this check.
+- Drift check 2026-12-12T20:53Z (Claude opus/medium): clean. Kamal's files edited with Uma's OK; frontend pages built per "you build the page".
+- Drift check 2026-12-12T20:58Z (Codex gpt-6.1-sol/medium, second reader): finding: timing, browser and agent-provenance claims have no evidence it could re-run. Fix: marked them lead-observed above; commits, sample counts (14 permits/4 pages, 6 events/2 pages) and 51 tests confirmed.
 
 ## Brief
 - **Who:** the owner, between tasks, wants new customers without doing marketing.
@@ -372,7 +378,7 @@ flowchart LR
     <div><span class="lbl">Status</span><div class="val" id="status"></div></div>
     <div><span class="lbl">Dated</span><div class="val" id="dated"></div></div>
     <div><span class="lbl">Entries done</span><div class="val" id="count"></div></div>
-    <div><span class="lbl">Page</span><div class="val hash">14e7e784c450</div></div>
+    <div><span class="lbl">Page</span><div class="val hash">b33a32dc5199</div></div>
   </header>
   <div class="layout">
     <nav class="contents" aria-label="Contents"><span class="lbl">Contents</span><ol id="toc"></ol></nav>
@@ -380,7 +386,7 @@ flowchart LR
       <div class="gutter" id="gutter" aria-hidden="true"></div>
       <section id="brief" class="sec" style="margin-top:0" aria-label="Brief"></section>
       <div id="sections"></div>
-      <footer>Generated from plans/find-customers.md in BlendIQ by md-view.sh · built 2026-12-12 14:53 · page 14e7e784c450 (source + template). Agents: edit find-customers.md, then rebuild. Never edit this page.</footer>
+      <footer>Generated from plans/find-customers.md in BlendIQ by md-view.sh · built 2026-12-12 14:54 · page b33a32dc5199 (source + template). Agents: edit find-customers.md, then rebuild. Never edit this page.</footer>
     </main>
   </div>
 </div>
