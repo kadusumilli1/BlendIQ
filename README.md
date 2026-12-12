@@ -40,15 +40,15 @@ Optional `.env` setting: `BLENDIQ_MODEL` (default `claude-opus-5-5`).
 
 | Person | Owns | Branch |
 |---|---|---|
-| P1 Tavily | `backend/tavily_pipeline.py` (Find + Read) | `p1-tavily` |
-| P2 Analyzer | `backend/analyzer.py` + tests (Compare + Rewrite + checks) | `p2-analyzer` |
-| P3 Frontend | `frontend/` | `p3-frontend` |
-| P4 Integrator | `backend/main.py`, `models.py`, `llm.py`, `data/`, docs, demo | `p4-integration` |
+| P1+P2 Backend: Kamal | `backend/tavily_pipeline.py` (Find + Read), `backend/analyzer.py` + tests (Compare + Rewrite + checks) | `p1-backend` |
+| P3 Frontend: Johnna | `frontend/` | `p3-frontend` |
+| Presentation: Venessa | Slides, demo script, pitch rehearsal | none |
+| P4 Integrator: Uma | `backend/main.py`, `models.py`, `llm.py`, `data/`, docs, keys, merges | `p4-integration` |
 
 ```bash
-git checkout -b p1-tavily      # use your branch name
+git checkout -b p1-backend     # use your branch name
 # work, run the checks in AGENTS.md, then
-git push -u origin p1-tavily   # and open a PR into main
+git push -u origin p1-backend   # and open a PR into main
 ```
 
 ## Tavily MCP (optional, for coding agents)

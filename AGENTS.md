@@ -12,10 +12,10 @@ Read `TECH_REQUIREMENTS.md` first. It is the spec.
 
 | Person | Files |
 |---|---|
-| P1 Tavily | `backend/tavily_pipeline.py` |
-| P2 Analyzer | `backend/analyzer.py`, `backend/test_analyzer.py` |
-| P3 Frontend | `frontend/**` |
-| P4 Integrator | `backend/main.py`, `backend/models.py`, `backend/llm.py`, `backend/permits.py`, `backend/test_contract.py`, `data/`, docs |
+| P1+P2 Backend (Kamal) | `backend/tavily_pipeline.py`, `backend/analyzer.py`, `backend/test_analyzer.py` |
+| P3 Frontend (Johnna) | `frontend/**` |
+| Presentation (Venessa) | Slides and demo script (no code files) |
+| P4 Integrator (Uma) | `backend/main.py`, `backend/models.py`, `backend/llm.py`, `backend/permits.py`, `backend/test_contract.py`, `data/`, docs |
 
 - The API contract is `backend/models.py` = `frontend/src/types.ts` = `data/sample_run.json`. Change all three in one commit, through P4.
 - Need something in another person's file? Ask them, or open a small PR they review.
@@ -29,7 +29,7 @@ Read `TECH_REQUIREMENTS.md` first. It is the spec.
 
 ## Git
 
-- Branch per person: `p1-tavily`, `p2-analyzer`, `p3-frontend`, `p4-integration`. Open PRs into `main`.
+- Branch per person: `p1-backend` (Kamal), `p3-frontend` (Johnna), `p4-integration` (Uma). Open PRs into `main`.
 - Pull `main` often. Never force-push. Never rewrite shared history.
 
 ## Verify before you push

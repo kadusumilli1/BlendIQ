@@ -96,10 +96,11 @@ Source of truth: `backend/models.py`. Mirror: `frontend/src/types.ts`. Example: 
 
 | Person | Owns | Done when |
 |---|---|---|
-| **P1 Tavily** | `backend/tavily_pipeline.py` | `python -m backend.tavily_pipeline --website ... --type "coffee shop" --neighborhood "East Austin"` prints 5 real competitors and a read status; second run says `from_cache: true` |
-| **P2 Analyzer** | `backend/analyzer.py`, `backend/test_analyzer.py` | Prompts tuned on 2-3 real Austin sites; `pytest backend` green; no unverified quote reaches the UI |
-| **P3 Frontend** | `frontend/**` | `npm run build` clean; saved run and live run both render; works at phone width |
-| **P4 Integrator** | `backend/main.py`, `backend/models.py`, `backend/llm.py`, `data/sample_run.json`, docs, demo | Live run end to end; real cached run saved as the demo fallback; pitch rehearsed |
+| **P1 Backend: Kamal** | `backend/tavily_pipeline.py` | `python -m backend.tavily_pipeline --website ... --type "coffee shop" --neighborhood "East Austin"` prints 5 real competitors and a read status; second run says `from_cache: true` |
+| **P2 Backend: Kamal** | `backend/analyzer.py`, `backend/test_analyzer.py` | Prompts tuned on 2-3 real Austin sites; `pytest backend` green; no unverified quote reaches the UI |
+| **P3 Frontend: Johnna** | `frontend/**` | `npm run build` clean; saved run and live run both render; works at phone width |
+| **P4 Integrator: Uma** | `backend/main.py`, `backend/models.py`, `backend/llm.py`, `data/sample_run.json`, docs | Live run end to end; real cached run saved as the demo fallback |
+| **Presentation: Venessa** | Slides, demo script | 3-minute pitch rehearsed on the saved run; live run shown if network is up |
 
 Schema changes (`models.py` ↔ `types.ts` ↔ `sample_run.json`) go through P4 in one commit so nobody breaks.
 
