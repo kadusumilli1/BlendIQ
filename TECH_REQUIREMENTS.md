@@ -49,6 +49,7 @@ Owner sentences (score denominator): markdown stripped, split on `.!?` and newli
 | POST | `/api/find-customers` | `{request: AnalyzeRequest, competitors}` | `FindCustomersResponse` (verified competitor-review gaps + pitches); `503` no key; `422` no competitors |
 | GET | `/api/sample-leads` | none | `FindCustomersResponse` from `data/sample_leads.json` |
 | POST | `/api/permits` | `AnalyzeRequest` | `PermitsResponse`: permits cited from official Austin/Texas pages, each quote verified; `503` no key |
+| POST | `/api/permits/ask` | `PermitQuestion` {request, question 3-200 chars} | `PermitsResponse` for one special request (e.g. sidewalk tables), same verification; `422` bad question, `503` no key |
 | GET | `/api/sample-permits` | none | `PermitsResponse` from `data/sample_permits.json` |
 | POST | `/api/events` | `AnalyzeRequest` | `EventsResponse`: upcoming local events with a verified quote, date and idea; `503` no key |
 | GET | `/api/sample-events` | none | `EventsResponse` from `data/sample_events.json` |

@@ -82,6 +82,8 @@ async function sampleOr<T>(path: string, bundled: unknown): Promise<T> {
 }
 
 export const findPermits = (req: AnalyzeRequest) => postJson<PermitsResponse>("/api/permits", req);
+export const askPermits = (request: AnalyzeRequest, question: string) =>
+  postJson<PermitsResponse>("/api/permits/ask", { request, question });
 export const loadSamplePermits = () => sampleOr<PermitsResponse>("/api/sample-permits", bundledPermits);
 export const findEvents = (req: AnalyzeRequest) => postJson<EventsResponse>("/api/events", req);
 export const loadSampleEvents = () => sampleOr<EventsResponse>("/api/sample-events", bundledEvents);

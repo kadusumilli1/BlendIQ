@@ -157,7 +157,13 @@ class PermitsResponse(BaseModel):
     permits: list[Permit]
     pages_read: int
     summary: str                      # e.g. "5 permits found on 3 official pages"
+    question: str = ""                # the special request this answers; "" for the general list
     source: Literal["live", "cache", "sample"] = "live"
+
+
+class PermitQuestion(BaseModel):      # POST /api/permits/ask
+    request: AnalyzeRequest
+    question: str = Field(min_length=3, max_length=200, description="e.g. 'put tables on the sidewalk'")
 
 
 # ---------- Community Events (backend/events.py) ----------

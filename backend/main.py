@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend import analyzer, events, leads, permits, tavily_pipeline
 from backend.models import (
     AnalyzeRequest, AnalyzeResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
+    PermitQuestion,
     PermitsResponse,
 )
 
@@ -110,6 +111,13 @@ def sample_permits() -> PermitsResponse:
 def find_permits(req: AnalyzeRequest) -> PermitsResponse:
     _require_keys()
     return permits.find_permits(req)
+
+
+@app.post("/api/permits/ask", response_model=PermitsResponse)
+def ask_permits(body: PermitQuestion) -> PermitsResponse:
+    """A special request, e.g. sidewalk tables: which permits it needs, from official pages."""
+    _require_keys()
+    return permits.find_permits(body.request, body.question)
 
 
 @app.get("/api/sample-events", response_model=EventsResponse)

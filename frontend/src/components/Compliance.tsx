@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { findPermits, loadSamplePermits } from "../api";
+import { askPermits, findPermits, loadSamplePermits } from "../api";
 import type { AnalyzeResponse, Permit, PermitsResponse } from "../types";
 import "./Compliance.css";
 
@@ -53,7 +53,66 @@ function PermitItem({ permit }: { permit: Permit }) {
         “{permit.quote}”
         <a href={permit.source_url} target="_blank" rel="noreferrer">{host(permit.source_url)} ↗</a>
       </blockquote>
+      <button type="button" className="btn ghost sm permit-agent" disabled
+        title="Coming soon: an AI agent fills in this application and files it for you">
+        ✧ Have an AI agent fill and file this <span className="soon">Coming soon</span>
+      </button>
     </article>
+  );
+}
+
+// "Special request": a question about one thing the owner wants to do (e.g. sidewalk tables).
+function SpecialRequest({ run, isSample }: { run: AnalyzeResponse; isSample: boolean }) {
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<PermitsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const q = question.trim();
+
+  async function ask(e: React.FormEvent) {
+    e.preventDefault();
+    if (isSample || q.length < 3) return;
+    setLoading(true);
+    setError("");
+    try {
+      setAnswer(await askPermits(run.request, q));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="special">
+      <h4>Planning something new?</h4>
+      <p className="muted small">
+        Ask about one thing you want to do, like outdoor tables, a sign, live music or a food truck.
+        BlendIQ checks official {run.request.city} and Texas pages for the permits it needs.
+      </p>
+      <form className="special-form" onSubmit={ask}>
+        <input
+          type="text" value={question} maxLength={200} disabled={isSample || loading}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="e.g. put tables and chairs on the sidewalk outside"
+          aria-label="Special request"
+        />
+        <button type="submit" className="btn primary sm" disabled={isSample || loading || q.length < 3}>
+          {loading ? "Checking…" : "Ask"}
+        </button>
+      </form>
+      {isSample && <p className="muted small">Set up your own business to ask a special request.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {answer && (
+        <div className="special-answer" aria-live="polite">
+          <p className="muted">For “{answer.question}”: {answer.summary}.</p>
+          {answer.permits.length === 0 && (
+            <p className="notice">Nothing could be verified on the pages found. Ask the City of {run.request.city} directly.</p>
+          )}
+          {answer.permits.map((p) => <PermitItem key={p.name} permit={p} />)}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -128,6 +187,7 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
         </p>
       )}
       {result.permits.map((p) => <PermitItem key={p.name} permit={p} />)}
+      <SpecialRequest run={run} isSample={isSample} />
     </section>
   );
 }

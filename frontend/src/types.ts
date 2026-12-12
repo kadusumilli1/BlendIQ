@@ -70,6 +70,7 @@ export interface PermitsResponse {
   permits: Permit[];
   pages_read: number;
   summary: string;
+  question: string;
   source: "live" | "cache" | "sample";
 }
 

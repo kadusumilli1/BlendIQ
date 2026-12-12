@@ -96,7 +96,7 @@ def test_read_pages_keys_by_url_and_drops_thin_pages(monkeypatch):
 def test_find_permits_counts_and_reports_cache(monkeypatch):
     tax = permit(name="Sales Tax Permit", source_url=TAX, quote="you must have a tax permit for each")
     fake = permit(name="Made Up", quote="This sentence is on no page at all")
-    monkeypatch.setattr(permits, "search_pages", lambda req: (list(PAGES), True))
+    monkeypatch.setattr(permits, "search_pages", lambda req, q="": (list(PAGES), True))
     monkeypatch.setattr(permits, "read_pages", lambda urls: (PAGES, True))
     monkeypatch.setattr(permits, "ask_json", lambda prompt, schema: PermitList(permits=[permit(), tax, fake]))
     res = permits.find_permits(REQ)
@@ -105,7 +105,7 @@ def test_find_permits_counts_and_reports_cache(monkeypatch):
 
 
 def test_no_pages_means_no_claude_call(monkeypatch):
-    monkeypatch.setattr(permits, "search_pages", lambda req: ([], False))
+    monkeypatch.setattr(permits, "search_pages", lambda req, q="": ([], False))
     monkeypatch.setattr(permits, "ask_json", lambda *a: (_ for _ in ()).throw(AssertionError("called")))
     res = permits.find_permits(REQ)
     assert res.permits == [] and res.pages_read == 0 and res.source == "live"
@@ -129,3 +129,34 @@ def test_sample_permits_endpoint_and_503_without_keys(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("TAVILY_API_KEY", raising=False)
     assert client.post("/api/permits", json=REQ.model_dump()).status_code == 503
+
+
+def test_special_request_drives_search_and_prompt(monkeypatch):
+    seen = {}
+    def fake_cached(kind, kw, fetch):
+        seen.setdefault("queries", []).append(kw["query"])
+        return {"results": [{"url": FOOD}]}, True
+    monkeypatch.setattr(permits, "_cached", fake_cached)
+    urls, _ = permits.search_pages(REQ, "put tables on the sidewalk")
+    assert urls == [FOOD]
+    assert all("tables on the sidewalk" in q for q in seen["queries"])
+    assert not any("sales and use tax" in q for q in seen["queries"])
+
+    monkeypatch.setattr(permits, "search_pages", lambda req, q="": (list(PAGES), True))
+    monkeypatch.setattr(permits, "read_pages", lambda urls: (PAGES, True))
+    def fake_ask(prompt, schema):
+        seen["prompt"] = prompt
+        return PermitList(permits=[permit()])
+    monkeypatch.setattr(permits, "ask_json", fake_ask)
+    res = permits.find_permits(REQ, "  put tables\n on the sidewalk ")
+    assert res.question == "put tables on the sidewalk"
+    assert 'special request: "put tables on the sidewalk"' in seen["prompt"]
+
+
+def test_ask_endpoint_validates_question_and_needs_keys(monkeypatch):
+    body = {"request": REQ.model_dump(), "question": "x"}
+    assert client.post("/api/permits/ask", json=body).status_code == 422
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("TAVILY_API_KEY", raising=False)
+    body["question"] = "put tables on the sidewalk"
+    assert client.post("/api/permits/ask", json=body).status_code == 503

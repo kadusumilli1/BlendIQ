@@ -19,6 +19,7 @@ MAX_PAGES = 4
 PAGE_CHARS = 30_000     # per page sent to Claude
 MIN_QUOTE_WORDS = 4
 MAX_PERMITS = 15        # the city food page alone lists about six
+MAX_QUESTION = 200      # chars of a special request sent to search and Claude
 
 
 def on_allowed_domain(url: str) -> bool:
@@ -52,13 +53,20 @@ def verify_permits(drafts: list[Permit], pages: dict[str, str]) -> list[Permit]:
     return kept[:MAX_PERMITS]
 
 
-def search_pages(req: AnalyzeRequest) -> tuple[list[str], bool]:
+def search_pages(req: AnalyzeRequest, question: str = "") -> tuple[list[str], bool]:
     """Two searches in parallel: the city's permit pages, plus one slot for the state sales
-    tax page, which the first search rarely surfaces."""
-    queries = [
-        f"permits and licenses needed to open a {req.business_type} in {req.city} Texas",
-        "Who must obtain a Texas sales and use tax permit Comptroller FAQ sell tangible personal property",
-    ]
+    tax page, which the first search rarely surfaces. With a special request (e.g. outdoor
+    tables), both searches are about that request instead."""
+    if question:
+        queries = [
+            f"{req.city} Texas permit required to {question} {req.business_type}",
+            f"City of {req.city} {question} permit application requirements",
+        ]
+    else:
+        queries = [
+            f"permits and licenses needed to open a {req.business_type} in {req.city} Texas",
+            "Who must obtain a Texas sales and use tax permit Comptroller FAQ sell tangible personal property",
+        ]
 
     def run(query: str) -> tuple[dict, bool]:
         kw = dict(query=query, include_domains=ALLOWED_DOMAINS, search_depth="basic", max_results=6)
@@ -90,14 +98,16 @@ def read_pages(urls: list[str]) -> tuple[dict[str, str], bool]:
     return pages, cached
 
 
-def list_permits(req: AnalyzeRequest, pages: dict[str, str]) -> list[Permit]:
+def list_permits(req: AnalyzeRequest, pages: dict[str, str], question: str = "") -> list[Permit]:
     if not pages:
         return []
     blocks = "\n\n".join(f"=== OFFICIAL PAGE | {url} ===\n{text[:PAGE_CHARS]}" for url, text in pages.items())
+    ask = (f"has a special request: \"{question}\". List only the permits, licenses or approvals "
+           "needed for that request." if question else
+           "wants to know which permits, licenses and registrations the business likely needs.")
     prompt = (
-        f"The owner of a {req.business_type} in {req.neighborhood}, {req.city}, Texas wants to know "
-        "which permits, licenses and registrations the business likely needs. Use ONLY the official "
-        "pages below. Skip anything that does not apply to this kind of business.\n\n"
+        f"The owner of a {req.business_type} in {req.neighborhood}, {req.city}, Texas {ask} "
+        "Use ONLY the official pages below. Skip anything that does not apply.\n\n"
         "For each one give:\n"
         "- name: the permit or license\n"
         "- issuer: the short name of the one agency that grants it, no parentheses\n"
@@ -112,10 +122,12 @@ def list_permits(req: AnalyzeRequest, pages: dict[str, str]) -> list[Permit]:
     return ask_json(prompt, PermitList).permits
 
 
-def find_permits(req: AnalyzeRequest) -> PermitsResponse:
-    urls, search_cached = search_pages(req)
+def find_permits(req: AnalyzeRequest, question: str = "") -> PermitsResponse:
+    """question: an optional special request, e.g. 'put tables on the sidewalk'."""
+    question = " ".join(question.split())[:MAX_QUESTION]
+    urls, search_cached = search_pages(req, question)
     pages, extract_cached = read_pages(urls)
-    permits = verify_permits(list_permits(req, pages), pages)
+    permits = verify_permits(list_permits(req, pages, question), pages)
     cited = len({p.source_url for p in permits})
     if permits:
         summary = (f"{len(permits)} permit{'s' if len(permits) != 1 else ''} found on "
@@ -124,6 +136,7 @@ def find_permits(req: AnalyzeRequest) -> PermitsResponse:
         summary = f"No permit could be verified on {len(pages)} official page{'s' if len(pages) != 1 else ''}"
     return PermitsResponse(
         request=req,
+        question=question,
         permits=permits,
         pages_read=len(pages),
         summary=summary,
