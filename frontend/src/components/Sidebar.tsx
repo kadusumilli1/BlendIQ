@@ -1,5 +1,6 @@
 import { NAV, type Page } from "../nav";
 import Logo from "./Logo";
+import ThemeSwitch from "./ThemeSwitch";
 
 interface Props { page: Page; onNavigate: (p: Page) => void }
 
@@ -29,6 +30,7 @@ export default function Sidebar({ page, onNavigate }: Props) {
           </div>
         ))}
       </nav>
+      <ThemeSwitch />
     </aside>
   );
 }
