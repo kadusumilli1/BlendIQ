@@ -4,7 +4,7 @@ title: Find Customers
 status: active
 updated: 2026-12-12
 ---
-Summary: A Workspace page that lists public posts from nearby people asking for this kind of business, each verified against the source page, with a reply draft in the owner's voice.
+Summary: A Workspace page that reads public reviews of nearby competitors, lists what their customers complained about (each quote verified and linked), and drafts how the owner can answer it.
 Goal: The owner opens Find Customers and sees real, linked local asks they can answer today.
 Branch: p4-integration
 Rules: Claude finds and writes, code decides · every lead links to its source · the app never posts for the owner · Tavily calls go through tavily_pipeline._cached() · Claude calls go through llm.ask_json()
@@ -17,6 +17,15 @@ Not wanted: auto-posting or DMs · leads without a source link · scraping behin
 3. Build slice 1 (backend + contract) · Claude (sonnet/medium)
 4. Build Find Customers page (Johnna, or PR she reviews) · Claude (sonnet/medium)
 5. Review diff · Codex (gpt-5.5/high)
+
+## Parallel build (2026-12-12, submit deadline)
+- Lead: Claude (opus/medium) wired the contract first (d6bcb41) so builders touch disjoint files.
+- [x] Speed: Find Customers 28s -> 9.8s (a7f005f); analyze rewrite 10.1s -> 5.2s (5d7ee06) · Claude (opus/medium) · timed runs · git revert
+- [x] Codex review fixes, 5 issues (858c151) · Claude (opus/medium) · 21 tests · git revert
+- [x] A: competitor discovery fix · Antigravity (gemini-4-hydrogen/medium) · real competitor homepages resolved, cherry-picked f92e06d + 0274ebe · git revert
+- [x] B: Compliance page · Claude (sonnet/high) · 14 verified permits on 4 official pages, seen in browser (a2076a3) · git revert
+- [x] C: Community Events page · Cursor (auto) · 6 verified events on 2 pages, seen in browser (c9445dd, 3e66e4e) · git revert
+- [x] Integrate A+B+C, browser check, Codex CLI (gpt-6.1-sol/high) review · Claude (opus/medium) · 51 tests pass, build clean; review 2 fixes in 528d3a8; event cache expiry left open · git revert
 
 ## Brief
 - **Who:** the owner, between tasks, wants new customers without doing marketing.
@@ -62,18 +71,20 @@ flowchart LR
 | DEC-4 | New endpoint and types (`FindCustomersRequest/Response`, `data/sample_leads.json`); `AnalyzeResponse` is untouched. | user (approved) |
 | DEC-5 | New file `backend/leads.py`, owned by P4; it imports Kamal's `_cached()` and analyzer helpers without editing them. | user (approved) |
 | DEC-7 | Page built by Claude (P4), not Johnna. | user |
+| DEC-8 | Slice 1 pivots to competitor gaps (reviews) because Reddit/X are unreachable via Tavily. | user |
+| DEC-9 | Pitch must directly solve the complaint, else empty (shipping beans does not fix parking). | agent |
 | DEC-6 | The request reuses the saved run's `AnalyzeRequest` (website, type, neighborhood, city, voice), so no new form. | agent |
 
 ## Evals
 | ID | REQ | Check | Method | Result |
 |---|---|---|---|---|
-| EVAL-1 | REQ-2 | A lead whose quote is not in the page is dropped | unit | not run |
-| EVAL-2 | REQ-2 | A lead whose URL was not in search results is dropped | unit | not run |
-| EVAL-3 | REQ-3, NOT-2 | Every lead in sample_leads.json has url, site, quote | unit (contract) | not run |
-| EVAL-4 | REQ-4 | Reply drafts get badges from badges_for() | unit | not run |
-| EVAL-5 | REQ-5 | /api/find-customers returns 503 with no keys; page falls back to sample | unit + browser | not run |
-| EVAL-6 | REQ-1 | One live run for a real Austin café returns at least 1 verified lead | integration | not run |
-| EVAL-7 | NOT-1 | No code path calls a post/send API | verifier diff | not run |
+| EVAL-1 | REQ-2 | A lead whose quote is not in the page is dropped | unit | pass 2026-12-12, test_invented_quote_is_dropped |
+| EVAL-2 | REQ-2 | A lead whose URL was not in search results is dropped | unit | pass 2026-12-12, test_unknown_link_falls_back_to_the_fetched_page_and_unseen_date_is_cleared |
+| EVAL-3 | REQ-3, NOT-2 | Every lead in sample_leads.json has url, site, quote | unit (contract) | pass 2026-12-12, test_sample_leads_match_schema_and_rules |
+| EVAL-4 | REQ-4 | Reply drafts get badges from badges_for() | unit | pass 2026-12-12, test_sample_leads_match_schema_and_rules (badges == badges_for) |
+| EVAL-5 | REQ-5 | /api/find-customers returns 503 with no keys; page falls back to sample | unit + browser | pass 2026-12-12, test_sample_leads_endpoint_and_503_without_keys |
+| EVAL-6 | REQ-1 | One live run for a real Austin café returns at least 1 verified lead | integration | pass 2026-12-12, live run: 5 of 5 competitors read, 8 gaps verified, 28s; recording f7bdf617-...-mp4 |
+| EVAL-7 | NOT-1 | No code path calls a post/send API | verifier diff | pending, Codex review running |
 
 ## Infrastructure
 | Resource | Defined in | Applied by | Secrets |
@@ -92,9 +103,14 @@ flowchart LR
 - Model: Claude (sonnet/medium)
 - Depends on: brief confirmed
 - Files: backend/leads.py, backend/models.py, backend/main.py, backend/test_leads.py, frontend/src/types.ts, data/sample_leads.json
-- [ ] Search: Tavily with include_domains (reddit.com, local forums) and queries like "{type} recommendation {neighborhood} {city}" · Claude (sonnet/medium) · EVAL-6 · revert commit
+- [x] (replaced by DEC-8) Search: Tavily with include_domains (reddit.com, local forums) and queries like "{type} recommendation {neighborhood} {city}" · Claude (sonnet/medium) · EVAL-6 · revert commit
 - [ ] verify_leads(): quote_in() + URL-in-results + date window · Claude (sonnet/medium) · EVAL-1, EVAL-2 · revert commit
 - [ ] Contract + sample_leads.json + POST /api/find-customers · Claude (sonnet/medium) · EVAL-3, EVAL-5 · revert commit
+### Slice 1 as built: competitor gaps
+- [x] collect_reviews + verify_gaps + add_pitches in backend/leads.py · Claude (opus) · 18 tests pass; live run 8 gaps · revert b317af5
+- [x] Contract: models.py = types.ts = sample_leads.json; POST /api/find-customers, GET /api/sample-leads · Claude (opus) · test_leads.py green · revert b317af5
+- [x] Page: FindCustomers.tsx, start, loading, list, empty, error, sample · Claude (opus) · browser recording at 1280px and 390px, no horizontal scroll · revert b317af5
+- [ ] Review the page in the live preview · user · open Find Customers at http://127.0.0.1:5173 · revert b317af5
 ### Slice 2: Find Customers page
 - Covers: REQ-3, REQ-5
 - Model: Claude (sonnet/medium)
@@ -130,6 +146,7 @@ flowchart LR
 
 ### Open
 - Can X posts be verified in code (Tavily extract of x.com)? unknown, waiting on Grok research
-- Reddit and X are not reachable through Tavily (spike); which source carries local asks: unknown, waiting on Grok
+- Reddit and X are not reachable through Tavily (spike); X via Grok stays slice 5: unknown, waiting on Grok
+- Kamal's competitor search returned 0 competitors for desnudocoffee.com (listicle results); Find Customers needs competitors: unknown fix, his file
 - Does Johnna build Slice 2, or does P4 open a PR she reviews: unknown
 - Do Google/Yelp terms allow extract of review pages via Tavily: unknown
