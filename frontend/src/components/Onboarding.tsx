@@ -30,17 +30,19 @@ export default function Onboarding({ draft, onDraft, loading, error, onRun, onSa
   return (
     <div className="onboard">
       <div className="onboard-card">
-        <div className="logo dark">Blend<span>IQ</span></div>
+        <div className="onboard-top">
+          <div className="logo dark">Blend<span>IQ</span></div>
+          {!loading && <span className="muted small">Step {step} of 2</span>}
+        </div>
         {loading ? (
           <AnalyzeProgress website={toRequest(draft).website} />
         ) : (
           <form onSubmit={next}>
-            <p className="eyebrow">Step {step} of 2</p>
-            <h1>{step === 1 ? "Tell us about your business." : "How do you sound? (optional)"}</h1>
+            <h1>{step === 1 ? "Which business should we check?" : "How do you sound? (optional)"}</h1>
             <p className="muted lead">
               {step === 1
-                ? "Tavily finds 5 competitors near you and reads their sites. Claude finds the lines you all share."
-                : "Claude rewrites your shared lines in this voice, using only facts from your own site. Leave it blank and Claude writes in a neutral tone."}
+                ? "Tavily finds 5 competitors near you and reads their sites. Claude finds the lines you share with them."
+                : "Claude rewrites your shared lines in this voice, using only facts from your own site. Leave it blank for a neutral tone."}
             </p>
 
             {h === "down" && <p className="notice">The backend isn't reachable. Start it with <code>uvicorn backend.main:app --port 8000</code>.</p>}
@@ -53,8 +55,8 @@ export default function Onboarding({ draft, onDraft, loading, error, onRun, onSa
 
             <div className="actions">
               {step === 2 && <button type="button" className="btn ghost" onClick={() => setStep(1)}>← Back</button>}
-              <button type="submit" className="btn primary lg">{step === 1 ? "Continue →" : "✧ Build my market intelligence"}</button>
-              {step === 1 && <button type="submit" className="btn ghost lg" data-skip="voice">Skip voice, build now</button>}
+              <button type="submit" className="btn primary lg">{step === 1 ? "Continue →" : "Run the check"}</button>
+              {step === 1 && <button type="submit" className="btn ghost lg" data-skip="voice">Skip voice and run</button>}
             </div>
             <p className="muted small">
               Just looking? <button type="button" className="link" onClick={onSample}>Explore with sample data</button>

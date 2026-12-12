@@ -8,7 +8,7 @@ export function CompetitorsPage({ result }: { result: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Competitors nearby</h3>
-        <span className="pill tavily">⌕ Found and read by Tavily</span>
+        <span className="pill tavily">Found and read by Tavily</span>
       </div>
       <p className="muted">{result.read_status.summary}.</p>
       <ul className="comp-list">
@@ -33,7 +33,7 @@ export function CalendarPage({ result }: { result: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Next week</h3>
-        <span className="pill claude">✧ Example plan from your rewrites</span>
+        <span className="pill claude">Example plan from your rewrites</span>
       </div>
       <ul className="agenda">
         {week.map((d, i) => (
@@ -51,7 +51,7 @@ export function ComingSoon({ title }: { title: string }) {
   return (
     <section className="card empty-state">
       <h3>{title}</h3>
-      <p className="muted">This part of BlendIQ isn't built yet. Start with Market Intelligence and Marketing Strategy.</p>
+      <p className="muted">Not built yet. Market Intelligence and Marketing Strategy work today.</p>
     </section>
   );
 }

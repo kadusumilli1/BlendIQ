@@ -1,42 +1,17 @@
 import { useEffect, useState } from "react";
+import { StepProgress, type Step } from "./AnalyzeProgress";
 import { findCustomers, loadSampleLeads } from "../api";
 import { leadsKey, loadLeads, saveLeads } from "../storage";
 import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
 import { ExampleBlock, useExample } from "./Example";
 
-// One request runs every step on the server; timings are estimates so the owner sees what's happening.
-const STEPS = [
+const STEPS: readonly Step[] = [
   { who: "tavily", label: "Finding your competitors' review pages", at: 0 },
   { who: "tavily", label: "Reading their reviews", at: 5000 },
   { who: "claude", label: "Pulling out complaints, verifying every quote", at: 10000 },
   { who: "claude", label: "Writing how you can answer each one", at: 20000 },
-] as const;
+];
 
-function Progress() {
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setElapsed(Date.now() - start), 500);
-    return () => clearInterval(id);
-  }, []);
-  const current = STEPS.filter((s) => elapsed >= s.at).length - 1;
-  return (
-    <div className="progress" role="status" aria-live="polite">
-      <h2>Reading what their customers say…</h2>
-      <p className="muted">This usually takes under a minute.</p>
-      <ol className="steps">
-        {STEPS.map((s, i) => (
-          <li key={s.label} className={i < current ? "done" : i === current ? "now" : ""}>
-            <span className={`step-dot ${s.who}`}>{i < current ? "✓" : i + 1}</span>
-            <span>{s.label}</span>
-            <span className={`pill ${s.who}`}>{s.who === "tavily" ? "⌕ Tavily" : "✧ Claude"}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="muted small">{Math.round(elapsed / 1000)}s</p>
-    </div>
-  );
-}
 
 function Badge({ ok, label }: { ok: boolean; label: string }) {
   return <span className={`badge ${ok ? "pass" : "fail"}`}>{ok ? "✓" : "✗"} {label}</span>;
@@ -111,18 +86,17 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     setTimeout(() => setCopied(null), 1500);
   }
 
-  if (loading) return <section className="card"><Progress /></section>;
+  if (loading) return <section className="card"><StepProgress title="Reading what their customers say" steps={STEPS} /></section>;
   if (isSample && !leads) return <section className="card"><p className="muted">Loading sample leads…</p></section>;
 
   if (!leads) {
     const none = run.competitors.length === 0;
     return (
       <section className="card start">
-        <h3>Win the customers your competitors are letting down</h3>
+        <h3>Complaints in your competitors' reviews</h3>
         <p className="muted">
-          BlendIQ reads public reviews of {none ? "your nearby competitors" : `${run.competitors.map((c) => c.name).join(", ")}`},
-          finds what their customers complained about, and shows how you can answer it with facts from your own site.
-          Every quote is checked against the review page and linked.
+          BlendIQ reads public reviews of {none ? "your nearby competitors" : `${run.competitors.map((c) => c.name).join(", ")}`} and
+          matches each complaint to a fact on your own site. Every quote links to its review.
         </p>
         {error && <p className="error" role="alert">{error}</p>}
         {none ? (
@@ -140,7 +114,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>What their customers want</h3>
-        <span className="pill tavily">⌕ Reviews read by Tavily · every quote verified</span>
+        <span className="pill tavily">Reviews read by Tavily, quotes verified</span>
       </div>
       <div className="gap-summary">
         <p className="muted">

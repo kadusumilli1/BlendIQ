@@ -27,7 +27,7 @@ export default function InputForm({ initial, run, loading, onSubmit, onLoadSaved
       <form className="card" onSubmit={submit}>
         <div className="card-head">
           <h3>Your business</h3>
-          <span className="pill tavily">⌕ Tavily finds and reads 5 nearby competitors</span>
+          <span className="pill tavily">Tavily finds and reads 5 nearby competitors</span>
         </div>
         <BusinessFields draft={draft} onChange={setDraft} />
         <fieldset>
@@ -35,7 +35,7 @@ export default function InputForm({ initial, run, loading, onSubmit, onLoadSaved
           <VoiceFields draft={draft} onChange={setDraft} />
         </fieldset>
         <div className="actions">
-          <button type="submit" className="btn primary" disabled={loading}>{loading ? "Tavily is reading, Claude is comparing…" : "✧ Re-run analysis"}</button>
+          <button type="submit" className="btn primary" disabled={loading}>{loading ? "Tavily is reading, Claude is comparing…" : "Re-run analysis"}</button>
           <button type="button" className="btn ghost" disabled={loading} onClick={onLoadSaved}>Load saved run</button>
         </div>
       </form>

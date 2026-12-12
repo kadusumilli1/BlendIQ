@@ -6,7 +6,7 @@ export default function SharedLines({ shared, ownerUrl }: { shared: SharedLine[]
     <section className="card">
       <div className="card-head">
         <h3>Lines you share</h3>
-        <span className="pill tavily">Every quote verified in the page text</span>
+        <span className="pill tavily">Quotes verified in the page text</span>
       </div>
       {shared.map((s) => (
         <div className="pair" key={s.owner_line}>

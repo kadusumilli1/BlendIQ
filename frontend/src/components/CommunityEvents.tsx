@@ -2,14 +2,15 @@ import { useEffect, useState } from "react";
 import { findEvents, loadSampleEvents } from "../api";
 import type { AnalyzeResponse, CommunityEvent, EventsResponse } from "../types";
 import "./CommunityEvents.css";
+import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 
-const STEPS = [
+const STEPS: readonly Step[] = [
   { who: "tavily", label: "Searching neighborhood events", at: 0 },
   { who: "tavily", label: "Reading event pages", at: 4000 },
   { who: "claude", label: "Picking fits for your shop", at: 9000 },
   { who: "claude", label: "Verifying every quote", at: 16000 },
-] as const;
+];
 
 const CACHE_PREFIX = "blendiq:events:v1:";
 
@@ -35,31 +36,6 @@ function saveCached(key: string, data: EventsResponse) {
   }
 }
 
-function Progress() {
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setElapsed(Date.now() - start), 500);
-    return () => clearInterval(id);
-  }, []);
-  const current = STEPS.filter((s) => elapsed >= s.at).length - 1;
-  return (
-    <div className="progress" role="status" aria-live="polite">
-      <h2>Finding community events…</h2>
-      <p className="muted">This usually takes under a minute.</p>
-      <ol className="steps">
-        {STEPS.map((s, i) => (
-          <li key={s.label} className={i < current ? "done" : i === current ? "now" : ""}>
-            <span className={`step-dot ${s.who}`}>{i < current ? "✓" : i + 1}</span>
-            <span>{s.label}</span>
-            <span className={`pill ${s.who}`}>{s.who === "tavily" ? "⌕ Tavily" : "✧ Claude"}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="muted small">{Math.round(elapsed / 1000)}s</p>
-    </div>
-  );
-}
 
 function EventItem({
   event: e,
@@ -142,7 +118,7 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
   if (loading) {
     return (
       <section className="card">
-        <Progress />
+        <StepProgress title="Finding community events" steps={STEPS} />
       </section>
     );
   }
@@ -158,11 +134,10 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
     const { business_type, neighborhood, city } = run.request;
     return (
       <section className="card start">
-        <h3>Show up where your neighbors already gather</h3>
+        <h3>Upcoming events near {neighborhood}</h3>
         <p className="muted">
-          BlendIQ finds upcoming community events near {neighborhood}, {city} that a {business_type}{" "}
-          could join, sponsor, run a pop-up at, or partner with. Every quote is checked against the
-          event page and linked.
+          Events in {neighborhood}, {city} that a {business_type} could join, sponsor or pop up at.
+          Every quote links to its event page.
         </p>
         {error && (
           <p className="error" role="alert">
@@ -180,7 +155,7 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Community events near you</h3>
-        <span className="pill tavily">⌕ Events read by Tavily · every quote verified</span>
+        <span className="pill tavily">Events read by Tavily, quotes verified</span>
       </div>
       <div className="gap-summary">
         <p className="muted">{data.summary}.</p>

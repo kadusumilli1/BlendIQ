@@ -17,11 +17,6 @@ import Compliance from "./components/Compliance";
 import CommunityEvents from "./components/CommunityEvents";
 import { CalendarPage, ComingSoon, CompetitorsPage } from "./components/Pages";
 
-function greeting(d = new Date()) {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
 function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
@@ -96,7 +91,6 @@ export default function App() {
 
   const r = result;
   const req = r.request;
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   function body() {
     if (loading) return <section className="card"><AnalyzeProgress website={toRequest(draft).website} /></section>;
@@ -137,25 +131,15 @@ export default function App() {
               {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
           </div>
-          <button type="button" className="btn primary lg" onClick={() => navigate("settings")}>✧ Re-run analysis</button>
+          <button type="button" className="btn ghost sm" onClick={() => navigate("settings")}>Edit business and re-run</button>
         </header>
 
-        <div className="hello">
-          <p className="eyebrow">{today}</p>
-          {page === "overview" ? (
-            <>
-              <h1>{greeting()}{name ? `, ${name.split(" ")[0]}` : ""}.</h1>
-              <p className="muted lead">Here's what Claude and Tavily found for you today.</p>
-            </>
-          ) : (
-            <h1>{LABEL[page]}</h1>
-          )}
-        </div>
+        {page !== "overview" && <h1 className="page-title">{LABEL[page]}</h1>}
 
         {r.source === "sample" && page === "overview" && (
           <p className="notice">
-            You're exploring sample data.{" "}
-            <button type="button" className="link" onClick={reset}>Onboard your business →</button>
+            This is sample data for a fictional coffee shop.{" "}
+            <button type="button" className="link" onClick={reset}>Check your own business</button>
           </p>
         )}
         {error && <p className="error" role="alert">{error}</p>}

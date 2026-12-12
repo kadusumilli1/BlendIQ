@@ -12,117 +12,118 @@ interface Props {
 const clip = (s: string, n = 60) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
 
 export default function Overview({ result, done, onToggle, onNavigate }: Props) {
-  const { score, shared, rewrites, competitors, read_status } = result;
+  const { score, shared, rewrites, competitors, read_status, owner_sentence_count, request } = result;
   const tasks = shared.slice(0, 3).map((s) => ({
     title: `Rewrite “${clip(s.owner_line)}”`,
     sub: `Shared with ${s.matches[0]?.competitor ?? "a competitor"}${s.matches.length > 1 ? ` +${s.matches.length - 1}` : ""}`,
   }));
-  const month = new Date().toLocaleDateString("en-US", { month: "long" });
 
   return (
     <>
-      <section className="brief">
-        <span className="pill claude">✧ Your daily AI brief</span>
-        <h2>{score >= 25 ? "Your next growth opportunity." : "You already sound like yourself."}</h2>
+      <header className="ov-head">
+        <h1>
+          {score >= 25
+            ? `${score}% of your website says what the shops near you say.`
+            : `Only ${score}% of your website matches nearby competitors.`}
+        </h1>
         <p>
-          <strong>{score}%</strong> of your website says the same thing as nearby competitors.
-          {rewrites.length > 0 && ` Claude wrote ${rewrites.length} rewrites from your own facts, in your voice.`}
+          {shared.length} of your {owner_sentence_count} sentences match a competitor word for word.
+          {rewrites.length > 0 && ` Claude wrote ${rewrites.length} replacements from facts on your own site.`}
         </p>
-        <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>View rewrites →</button>
-      </section>
+        {rewrites.length > 0 && (
+          <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>See the rewrites</button>
+        )}
+      </header>
 
-      <section className="stats">
-        <button type="button" className="stat" onClick={() => onNavigate("competitors")}>
-          <span className="stat-label">Competitors</span>
-          <span className="stat-num">{competitors.length}</span>
-          <span className="stat-sub tavily-text">Read by Tavily: {read_status.competitors_read} of {read_status.competitors_total}</span>
-        </button>
-        <button type="button" className="stat" onClick={() => onNavigate("intel")}>
-          <span className="stat-label">Sameness score</span>
-          <span className="stat-num">{score}<small>/100</small></span>
-          <span className="stat-sub">Lower is better</span>
-        </button>
-        <button type="button" className="stat" onClick={() => onNavigate("strategy")}>
-          <span className="stat-label">Rewrites ready</span>
-          <span className="stat-num">{rewrites.length}</span>
-          <span className="stat-sub claude-text">Written by Claude, each cited</span>
-        </button>
-        <div className="stat">
-          <span className="stat-label">Weekly tasks</span>
-          <span className="stat-num">{done.size}/{tasks.length}</span>
-          <span className="stat-sub">Your progress</span>
+      <div className="ov-grid">
+        <div>
+          <section className="card">
+            <h3>Fix these lines first</h3>
+            {tasks.length === 0 && <p className="muted">None of your lines match a competitor.</p>}
+            <ul className="tasks">
+              {tasks.map((t, i) => (
+                <li key={t.title}>
+                  <label className={done.has(i) ? "done" : ""}>
+                    <input type="checkbox" checked={done.has(i)} onChange={() => onToggle(i)} />
+                    <span>
+                      <span className="task-title">{t.title}</span>
+                      <span className="task-sub">{t.sub} · rewrite ready</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="link" onClick={() => onNavigate("intel")}>Compare every shared line</button>
+          </section>
+
+          <section className="card">
+            <div className="card-head">
+              <h3>Next week</h3>
+              <span className="pill claude">Example plan from your rewrites</span>
+            </div>
+            <WeekCalendar rewrites={rewrites} />
+            <button type="button" className="btn ghost sm" onClick={() => onNavigate("calendar")}>Open calendar</button>
+          </section>
         </div>
-      </section>
 
-      <div className="grid2">
-        <section className="card">
-          <h3>Your priorities today</h3>
-          {tasks.length === 0 && <p className="muted">No shared lines to fix. Nice work.</p>}
-          <ul className="tasks">
-            {tasks.map((t, i) => (
-              <li key={t.title}>
-                <label className={done.has(i) ? "done" : ""}>
-                  <input type="checkbox" checked={done.has(i)} onChange={() => onToggle(i)} />
-                  <span>
-                    <span className="task-title">{t.title}</span>
-                    <span className="task-sub">{t.sub} · Claude rewrite ready</span>
-                  </span>
-                </label>
+        <aside className="ov-side">
+          <section>
+            <h3>This run</h3>
+            <ul className="facts">
+              <li>
+                <button type="button" className="fact" onClick={() => onNavigate("intel")}>
+                  <span className="fact-label">Sameness score</span>
+                  <span className="fact-num">{score}<small>/100</small></span>
+                  <span className="fact-sub">Lower is better</span>
+                </button>
               </li>
-            ))}
-          </ul>
-          <button type="button" className="link" onClick={() => onNavigate("strategy")}>View marketing plan →</button>
-        </section>
+              <li>
+                <button type="button" className="fact" onClick={() => onNavigate("competitors")}>
+                  <span className="fact-label">Competitors</span>
+                  <span className="fact-num">{competitors.length}</span>
+                  <span className="fact-sub tavily-text">Tavily read {read_status.competitors_read} of {read_status.competitors_total} sites</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" className="fact" onClick={() => onNavigate("strategy")}>
+                  <span className="fact-label">Rewrites</span>
+                  <span className="fact-num">{rewrites.length}</span>
+                  <span className="fact-sub claude-text">Written by Claude, each cites your site</span>
+                </button>
+              </li>
+              <li>
+                <div className="fact">
+                  <span className="fact-label">Lines fixed</span>
+                  <span className="fact-num">{done.size}<small>/{tasks.length}</small></span>
+                </div>
+              </li>
+            </ul>
+          </section>
 
-        <section className="card">
-          <h3>Market radar</h3>
-          <div className="radar">
-            <div className="radar-icon tavily-bg" aria-hidden>↗</div>
-            <div>
-              <h4>Lines you share</h4>
-              <p className="muted">{shared.length} of your {result.owner_sentence_count} sentences match a competitor, quote for quote.</p>
-              <button type="button" className="link" onClick={() => onNavigate("intel")}>Explore →</button>
-            </div>
-          </div>
-          <div className="radar">
-            <div className="radar-icon tavily-bg" aria-hidden>◎</div>
-            <div>
-              <h4>Competitor watch</h4>
-              <p className="muted">{read_status.summary}.</p>
-              <button type="button" className="link" onClick={() => onNavigate("competitors")}>Explore →</button>
-            </div>
-          </div>
-        </section>
-
-        <section className="card">
-          <h3>Social media command center</h3>
-          <p className="muted">{month} content calendar · example plan</p>
-          <WeekCalendar rewrites={rewrites} />
-          <div className="row">
-            <button type="button" className="btn ghost" onClick={() => onNavigate("calendar")}>Calendar</button>
-            <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>Create post</button>
-          </div>
-        </section>
-
-        <section className="card">
-          <h3>Local opportunities</h3>
-          <div className="radar">
-            <div className="radar-icon claude-bg" aria-hidden>◇</div>
-            <div>
-              <h4>Community partnerships</h4>
-              <p className="muted">Discover nearby events and collaborations.</p>
-              <button type="button" className="link" onClick={() => onNavigate("events")}>Explore →</button>
-            </div>
-          </div>
-          <div className="radar">
-            <div className="radar-icon claude-bg" aria-hidden>✓</div>
-            <div>
-              <h4>Compliance center</h4>
-              <p className="muted">Permits and licenses, each linked to its City of Austin or Texas source.</p>
-              <button type="button" className="link" onClick={() => onNavigate("compliance")}>Explore →</button>
-            </div>
-          </div>
-        </section>
+          <section>
+            <h3>More for your shop</h3>
+            <ul className="more">
+              <li>
+                <button type="button" onClick={() => onNavigate("customers")}>
+                  <strong>Find Customers</strong>
+                  <span>Complaints in competitor reviews you can answer</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate("events")}>
+                  <strong>Community Events</strong>
+                  <span>Upcoming events near {request.neighborhood}</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate("compliance")}>
+                  <strong>Compliance</strong>
+                  <span>Permits for a {request.business_type} in {request.city}, each linked to its official page</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        </aside>
       </div>
     </>
   );

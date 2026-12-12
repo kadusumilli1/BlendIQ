@@ -19,7 +19,7 @@ export default function Rewrites({ rewrites }: { rewrites: Rewrite[] }) {
     <section className="card">
       <div className="card-head">
         <h3>Rewrites in your voice</h3>
-        <span className="pill claude">✧ Written by Claude, checked in code</span>
+        <span className="pill claude">Written by Claude, checked in code</span>
       </div>
       {rewrites.map((r, i) => (
         <article className="rewrite" key={r.before}>

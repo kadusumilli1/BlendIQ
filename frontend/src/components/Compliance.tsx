@@ -2,43 +2,18 @@ import { useEffect, useState } from "react";
 import { askPermits, findPermits, loadSamplePermits } from "../api";
 import type { AnalyzeResponse, Permit, PermitsResponse } from "../types";
 import "./Compliance.css";
+import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 
-// One request runs every step on the server; timings are estimates so the owner sees what's happening.
-const STEPS = [
+const STEPS: readonly Step[] = [
   { who: "tavily", label: "Searching City of Austin and Texas sites", at: 0 },
   { who: "tavily", label: "Reading the official pages", at: 3000 },
   { who: "claude", label: "Listing permits, verifying every quote", at: 8000 },
-] as const;
+];
 
 // Results survive switching pages (not a reload), so coming back doesn't search again.
 const found = new Map<string, PermitsResponse>();
 
-function Progress() {
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setElapsed(Date.now() - start), 500);
-    return () => clearInterval(id);
-  }, []);
-  const current = STEPS.filter((s) => elapsed >= s.at).length - 1;
-  return (
-    <div className="progress" role="status" aria-live="polite">
-      <h2>Checking the official pages…</h2>
-      <p className="muted">This usually takes under a minute.</p>
-      <ol className="steps">
-        {STEPS.map((s, i) => (
-          <li key={s.label} className={i < current ? "done" : i === current ? "now" : ""}>
-            <span className={`step-dot ${s.who}`}>{i < current ? "✓" : i + 1}</span>
-            <span>{s.label}</span>
-            <span className={`pill ${s.who}`}>{s.who === "tavily" ? "⌕ Tavily" : "✧ Claude"}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="muted small">{Math.round(elapsed / 1000)}s</p>
-    </div>
-  );
-}
 
 function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
@@ -56,7 +31,7 @@ function PermitItem({ permit }: { permit: Permit }) {
       </blockquote>
       <button type="button" className="btn ghost sm permit-agent" disabled
         title="Coming soon: an AI agent fills in this application and files it for you">
-        ✧ Have an AI agent fill and file this <span className="soon">Coming soon</span>
+        Have an AI agent fill and file this <span className="soon">Coming soon</span>
       </button>
     </article>
   );
@@ -150,16 +125,15 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
     }
   }
 
-  if (loading) return <section className="card"><Progress /></section>;
+  if (loading) return <section className="card"><StepProgress title="Checking the official pages" steps={STEPS} /></section>;
   if (isSample && !result) return <section className="card"><p className="muted">Loading sample permits…</p></section>;
 
   if (!result) {
     return (
       <section className="card start">
-        <h3>Know which permits your {business_type} likely needs</h3>
+        <h3>Permits a {business_type} in {city} likely needs</h3>
         <p className="muted">
-          BlendIQ reads official City of {city} and State of Texas pages and lists the permits and licenses
-          that apply to a {business_type}. Every entry quotes the page it came from and links to it.
+          BlendIQ reads official City of {city} and State of Texas pages. Every permit quotes its page and links to it.
         </p>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="button" className="btn primary" onClick={search}>Find my permits</button>
@@ -171,7 +145,7 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
     <section className="card">
       <div className="card-head">
         <h3>Permits and licenses to check</h3>
-        <span className="pill tavily">⌕ Pages read by Tavily · every quote verified</span>
+        <span className="pill tavily">Pages read by Tavily, quotes verified</span>
       </div>
       <div className="gap-summary">
         <p className="muted">{result.summary}.</p>
