@@ -8,6 +8,7 @@ import InputForm from "./components/InputForm";
 import ScoreBanner from "./components/ScoreBanner";
 import SharedLines from "./components/SharedLines";
 import Rewrites from "./components/Rewrites";
+import MarkedUp from "./components/MarkedUp";
 import { CalendarPage, ComingSoon, CompetitorsPage } from "./components/Pages";
 
 function greeting(d = new Date()) {
@@ -76,7 +77,7 @@ export default function App() {
       case "overview": return <Overview result={result} done={done} onToggle={toggle} onNavigate={navigate} />;
       case "intel": return <><ScoreBanner result={result} /><SharedLines shared={result.shared} ownerUrl={result.request.website} /></>;
       case "competitors": return <CompetitorsPage result={result} />;
-      case "strategy": return <Rewrites rewrites={result.rewrites} />;
+      case "strategy": return <><MarkedUp key={result.request.website + result.score} result={result} /><Rewrites rewrites={result.rewrites} /></>;
       case "calendar": return <CalendarPage result={result} />;
       default: return <ComingSoon title={LABEL[page]} />;
     }
