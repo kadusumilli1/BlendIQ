@@ -5,6 +5,7 @@ import InputForm from "./components/InputForm";
 import ScoreBanner from "./components/ScoreBanner";
 import SharedLines from "./components/SharedLines";
 import Rewrites from "./components/Rewrites";
+import MarkedUp from "./components/MarkedUp";
 
 export default function App() {
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
@@ -25,8 +26,8 @@ export default function App() {
 
   return (
     <main>
-      <header>
-        <h1>BlendIQ</h1>
+      <header className="mast">
+        <h1>Blend<span>IQ</span></h1>
         <p className="tagline">Sounds like everyone else? Find the lines you share with nearby competitors, then make them yours.</p>
       </header>
       <InputForm
@@ -38,6 +39,7 @@ export default function App() {
       {result && (
         <>
           <ScoreBanner result={result} />
+          <MarkedUp key={result.request.website + result.score} result={result} />
           <SharedLines shared={result.shared} ownerUrl={result.request.website} />
           <Rewrites rewrites={result.rewrites} />
         </>
