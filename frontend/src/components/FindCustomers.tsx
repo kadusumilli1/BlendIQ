@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { chipFor } from "../chips";
 import { StepProgress, type Step } from "./AnalyzeProgress";
 import { findCustomers, loadSampleLeads } from "../api";
 import { leadsKey, loadLeads, saveLeads } from "../storage";
@@ -17,14 +18,14 @@ function Badge({ ok, label }: { ok: boolean; label: string }) {
   return <span className={`badge ${ok ? "pass" : "fail"}`}>{ok ? "✓" : "✗"} {label}</span>;
 }
 
-function GapItem({ gap, copied, onCopy }: { gap: Gap; copied: boolean; onCopy: () => void }) {
+function GapItem({ gap, chip, copied, onCopy }: { gap: Gap; chip: string; copied: boolean; onCopy: () => void }) {
   const where = [gap.competitor, gap.site, gap.date].filter(Boolean).join(" · ");
   return (
     <article className="gap">
       <h4>{gap.want}</h4>
       <blockquote>
         “{gap.quote}”
-        <a href={gap.review_url} target="_blank" rel="noreferrer">{where} ↗</a>
+        <a href={gap.review_url} target="_blank" rel="noreferrer"><span className="swatch" style={{ background: chip }} aria-hidden="true" /> {where} ↗</a>
       </blockquote>
       {gap.pitch ? (
         <div className="gap-pitch">
@@ -132,7 +133,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
         </p>
       )}
       {leads.gaps.map((g, i) => (
-        <GapItem key={g.quote} gap={g} copied={copied === i} onCopy={() => copy(g.pitch, i)} />
+        <GapItem key={g.quote} gap={g} chip={chipFor(run, g.competitor)} copied={copied === i} onCopy={() => copy(g.pitch, i)} />
       ))}
       {praise.length > 0 && (
         <>
@@ -153,7 +154,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
       {example && (
         <ExampleBlock what="verified competitor gaps">
           {example.gaps.map((g, i) => (
-            <GapItem key={`ex-${g.quote}`} gap={g} copied={copied === 100 + i} onCopy={() => copy(g.pitch, 100 + i)} />
+            <GapItem key={`ex-${g.quote}`} gap={g} chip={chipFor(run, g.competitor)} copied={copied === 100 + i} onCopy={() => copy(g.pitch, 100 + i)} />
           ))}
         </ExampleBlock>
       )}

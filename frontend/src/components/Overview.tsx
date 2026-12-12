@@ -1,6 +1,8 @@
+import type React from "react";
 import type { AnalyzeResponse } from "../types";
 import type { Page } from "../nav";
 import WeekCalendar from "./WeekCalendar";
+import { OWNER_CHIP, chipFor, sharedCounts } from "../chips";
 
 interface Props {
   result: AnalyzeResponse;
@@ -15,24 +17,49 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
   const { score, shared, rewrites, competitors, read_status, owner_sentence_count, request } = result;
   const tasks = shared.slice(0, 3).map((s) => ({
     title: `Rewrite “${clip(s.owner_line)}”`,
+    chip: chipFor(result, s.matches[0]?.url ?? ""),
     sub: `Shared with ${s.matches[0]?.competitor ?? "a competitor"}${s.matches.length > 1 ? ` +${s.matches.length - 1}` : ""}`,
   }));
+
+  const counts = sharedCounts(result);
+  const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
   return (
     <>
       <header className="ov-head">
+        <div className="ov-head-main">
         <h1>
           {score >= 25
             ? `${score}% of your website says what the shops near you say.`
             : `Only ${score}% of your website matches nearby competitors.`}
         </h1>
         <p>
-          {shared.length} of your {owner_sentence_count} sentences match a competitor word for word.
+          We compared your site with {competitors.length} shops nearby. {shared.length} of your {owner_sentence_count} sentences match one of them word for word.
           {rewrites.length > 0 && ` ${rewrites.length} rewrites are ready, each built from a fact on your own site.`}
         </p>
         {rewrites.length > 0 && (
           <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>See the rewrites</button>
         )}
+        </div>
+        <section className="chips" aria-label="Shared lines by shop">
+          <h2 className="chips-title"><span>Shared lines by shop</span><span>Shared</span></h2>
+          <ul>
+            <li className="chip-row" style={{ "--c": OWNER_CHIP } as React.CSSProperties}>
+              <span className="chip-label">
+                <span className="chip-name">{host(request.website) || "Your shop"}<small>Your site · {owner_sentence_count} lines read</small></span>
+                <span className="chip-code">{shared.length}</span>
+              </span>
+            </li>
+            {competitors.map((c) => (
+              <li className="chip-row" key={c.url} style={{ "--c": chipFor(result, c.url) } as React.CSSProperties}>
+                <span className="chip-label">
+                  <span className="chip-name">{c.name}<small>{host(c.url)}</small></span>
+                  <span className="chip-code">{counts.get(c.url) ?? 0}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </header>
 
       <div className="ov-grid">
@@ -45,6 +72,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
                 <li key={t.title}>
                   <label className={done.has(i) ? "done" : ""}>
                     <input type="checkbox" checked={done.has(i)} onChange={() => onToggle(i)} />
+                    <span className="swatch" style={{ background: t.chip }} aria-hidden="true" />
                     <span>
                       <span className="task-title">{t.title}</span>
                       <span className="task-sub">{t.sub} · rewrite ready</span>

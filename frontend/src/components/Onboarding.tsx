@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import Logo from "./Logo";
 import { health, type Health } from "../api";
 import { toRequest, type Draft } from "../draft";
 import { BusinessFields, VoiceFields } from "./Fields";
@@ -31,7 +32,7 @@ export default function Onboarding({ draft, onDraft, loading, error, onRun, onSa
     <div className="onboard">
       <div className="onboard-card">
         <div className="onboard-top">
-          <div className="logo dark">Blend<span>IQ</span></div>
+          <Logo />
           {!loading && <span className="muted small">Step {step} of 2</span>}
         </div>
         {loading ? (

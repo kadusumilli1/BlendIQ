@@ -96,7 +96,7 @@ export default function App() {
     if (loading) return <section className="card"><AnalyzeProgress website={toRequest(draft).website} /></section>;
     switch (page) {
       case "overview": return <Overview result={r} done={done} onToggle={toggle} onNavigate={navigate} />;
-      case "intel": return <><ScoreBanner result={r} /><SharedLines shared={r.shared} ownerUrl={req.website} /></>;
+      case "intel": return <><ScoreBanner result={r} /><SharedLines run={r} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
       case "customers": return <FindCustomers key={leadsKey(r)} run={r} />;
       case "compliance": return <Compliance key={req.website + req.city} run={r} />;

@@ -1,4 +1,5 @@
 import { NAV, type Page } from "../nav";
+import Logo from "./Logo";
 
 interface Props { page: Page; onNavigate: (p: Page) => void }
 
@@ -6,7 +7,7 @@ export default function Sidebar({ page, onNavigate }: Props) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="logo">Blend<span>IQ</span></div>
+        <Logo />
         <p className="brand-sub">Marketing checks for Main Street shops</p>
       </div>
       <nav aria-label="Main">
