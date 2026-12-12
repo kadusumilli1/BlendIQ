@@ -63,10 +63,10 @@ export default function MarkedUp({ result }: { result: AnalyzeResponse }) {
           }
           return (
             <div className="line-block" key={s.owner_line}>
-              <p className={built ? "kept-line" : "circled"}>
-                {s.owner_line}
-                {!built && <span className="ink-label">{n} competitor{n === 1 ? "" : "s"} say{n === 1 ? "s" : ""} this</span>}
+              <p className={built ? "kept-line" : ""}>
+                {built ? s.owner_line : <span className="circled">{s.owner_line}</span>}
               </p>
+              {!built && <span className="ink-label">{n} competitor{n === 1 ? "" : "s"} say{n === 1 ? "s" : ""} this</span>}
               {!built && (
                 <label className="approve">
                   <input
