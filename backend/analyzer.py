@@ -15,6 +15,7 @@ from backend.models import (
 
 MIN_SENTENCE_WORDS = 4
 REWRITE_BATCH = 2   # shared lines per parallel rewrite call
+REWRITE_WORKERS = 4   # ceiling on parallel Claude calls in rewrite()
 
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
                          "–": "-", "—": "-", " ": " "})
@@ -166,6 +167,6 @@ def rewrite(owner_url: str, owner_text: str, shared: list[SharedLine],
     if not lines:
         return []
     batches = [lines[i:i + REWRITE_BATCH] for i in range(0, len(lines), REWRITE_BATCH)]
-    with ThreadPoolExecutor(max_workers=len(batches)) as pool:
+    with ThreadPoolExecutor(max_workers=min(len(batches), REWRITE_WORKERS)) as pool:
         results = pool.map(lambda b: _rewrite_batch(owner_url, owner_text, b, voice), batches)
         return [r for batch in results for r in batch]

@@ -102,3 +102,26 @@ def test_title_only_or_short_quote_is_dropped():
     title = "Local coffee and food vendors welcome."
     assert verify_events([draft(name=title, quote=title)], PAGES) == []
     assert verify_events([draft(quote="vendors welcome")], PAGES) == []
+
+
+def test_quote_with_appended_bare_url_is_dropped():
+    # quote_in strips URLs, so an invented URL tacked onto a real quote would pass (Codex review 2)
+    q = "Local coffee and food vendors welcome. https://invented.example/apply"
+    assert verify_events([draft(quote=q)], PAGES) == []
+
+
+def test_date_far_from_quote_is_cleared():
+    # A date printed elsewhere on the page belongs to another event (Codex review 2)
+    far = "Date: Sunday, May 3, 2026\n\n" + ("Other news. " * 80) + "\n\n" + TEXT
+    kept = verify_events([draft(date="Sunday, May 3, 2026")], {PAGE: far})
+    assert len(kept) == 1 and kept[0].date == ""
+    kept = verify_events([draft()], {PAGE: far})
+    assert kept[0].date == "Saturday, April 12, 2026"
+
+
+def test_extract_never_borrows_another_page_on_same_host(monkeypatch):
+    import backend.events as ev
+    other = {"results": [{"url": "https://eastside.example/archive", "raw_content": "x" * 5000}]}
+    monkeypatch.setattr(ev, "_cached", lambda kind, kw, fn: (other, True))
+    pages, _ = ev._extract([PAGE])
+    assert pages == {}

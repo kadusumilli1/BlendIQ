@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from backend.analyzer import normalize, quote_in
+from backend.leads import MARKUP
 from backend.llm import ask_json
 from backend.models import AnalyzeRequest, CommunityEvent, EventList, EventsResponse
 from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily, is_blocked
@@ -14,7 +15,7 @@ from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily, is_blocked
 MAX_EVENTS = 8
 MIN_QUOTE_WORDS = 6     # a bare event title is not evidence of what the event is
 MAX_PAGES = 5
-MARKUP_BITS = ("](", "![")
+DATE_WINDOW = 400       # a date must be printed this close to the quote, not anywhere on the page
 
 
 def _domain(url: str) -> str:
@@ -57,14 +58,26 @@ def _extract(urls: list[str]) -> tuple[dict[str, str], bool]:
         lambda: _tavily().extract(urls=urls, format="markdown"),
     )
     by_url = {r["url"]: r.get("raw_content") or "" for r in raw.get("results", [])}
-    # Match by exact URL first, then by domain (extract may normalize trailing slash).
-    by_host = {_domain(u): t for u, t in by_url.items()}
+    # Exact URL only (allowing a trailing-slash difference). Never borrow another
+    # page's text from the same host: it would be stored under the wrong URL.
+    by_norm = {u.rstrip("/"): t for u, t in by_url.items()}
     pages: dict[str, str] = {}
     for u in urls:
-        text = by_url.get(u) or by_host.get(_domain(u), "")
+        text = by_url.get(u) or by_norm.get(u.rstrip("/"), "")
         if len(text) >= THIN_CHARS:
             pages[u] = text
     return pages, from_cache
+
+
+def _date_near_quote(date: str, quote: str, text: str) -> bool:
+    """True if the date is printed within DATE_WINDOW chars of the quote on the page."""
+    page, q, d = normalize(text), normalize(quote), normalize(date)
+    if not d:
+        return False
+    at = page.find(q)
+    if at < 0:
+        return False
+    return d in page[max(0, at - DATE_WINDOW): at + len(q) + DATE_WINDOW]
 
 
 def verify_events(drafts: list[CommunityEvent], pages: dict[str, str]) -> list[CommunityEvent]:
@@ -86,7 +99,7 @@ def verify_events(drafts: list[CommunityEvent], pages: dict[str, str]) -> list[C
         else:
             url, text = raw_url, hit
         quote = e.quote or ""
-        if any(b in quote for b in MARKUP_BITS):
+        if MARKUP.search(quote):
             continue
         if len(normalize(quote).split()) < MIN_QUOTE_WORDS or normalize(quote) == normalize(e.name):
             continue
@@ -95,7 +108,7 @@ def verify_events(drafts: list[CommunityEvent], pages: dict[str, str]) -> list[C
         name_key = normalize(e.name)
         if not name_key or name_key in seen_names:
             continue
-        date = e.date if e.date and e.date in text else ""
+        date = e.date if e.date and _date_near_quote(e.date, quote, text) else ""
         kept.append(CommunityEvent(
             name=e.name.strip(),
             date=date,
