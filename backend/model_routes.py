@@ -41,6 +41,8 @@ ROUTES: dict[str, Route] = {
 # Haiku's higher tier applies to prompts over 100K tokens.
 PRICES = {HAIKU: (0.10, 0.50), SONNET: (2.00, 10.00), OPUS: (4.00, 20.00)}
 HAIKU_LONG_PRICE = (0.50, 2.50)
+# A model not listed above, such as a refusal fallback. Set high so the cap still holds.
+UNKNOWN_PRICE = (10.00, 50.00)
 
 
 class UnroutedTask(KeyError):
@@ -55,8 +57,9 @@ def route_for(schema: type) -> Route:
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
-    """Unknown models are priced as Opus, so the budget never undercounts them."""
-    price_in, price_out = PRICES.get(model, PRICES[OPUS])
-    if model == HAIKU and input_tokens > 100_000:
+    """Price one call. A dated ID ("claude-haiku-5-5-20261101") is priced as its family."""
+    family = next((m for m in PRICES if model == m or model.startswith(f"{m}-2")), None)
+    price_in, price_out = PRICES.get(family, UNKNOWN_PRICE)
+    if family == HAIKU and input_tokens > 100_000:
         price_in, price_out = HAIKU_LONG_PRICE
     return (input_tokens * price_in + output_tokens * price_out) / 1_000_000

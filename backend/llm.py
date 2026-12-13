@@ -5,6 +5,8 @@ by usage.py, and a repeated request is answered from cache/.
 """
 import hashlib
 import json
+import os
+import threading
 import time
 from pathlib import Path
 from typing import TypeVar
@@ -50,6 +52,9 @@ def ask_json(prompt: str, schema: type[T], system: str = "") -> T:
         if response.stop_reason == "refusal":
             raise ClaudeRefused(f"Claude declined the request ({response.stop_details})")
         text = "".join(block.text for block in response.content if block.type == "text")
+        if response.stop_reason == "model_context_window_exceeded":
+            # The prompt is too big. A costlier model would be billed for the same failure.
+            raise BadAnswer(f"The {schema.__name__} prompt is too large for {model}")
         if response.stop_reason != "max_tokens":
             try:
                 answer = schema.model_validate_json(text)
@@ -62,7 +67,10 @@ def ask_json(prompt: str, schema: type[T], system: str = "") -> T:
 
     if route.reuse:
         saved.parent.mkdir(exist_ok=True)
-        saved.write_text(answer.model_dump_json())
+        # Write then rename, so a parallel call never reads half an answer.
+        part = saved.with_suffix(f".{threading.get_ident()}.tmp")
+        part.write_text(answer.model_dump_json())
+        os.replace(part, saved)
     return answer
 
 

@@ -120,3 +120,35 @@ def test_over_the_cap_a_route_answers_429_with_a_plain_message(monkeypatch):
     req = {"website": "https://x.example", "business_type": "gym", "neighborhood": "NW"}
     res = TestClient(app).post("/api/content-plan", json={"request": req})
     assert res.status_code == 429 and "budget" in res.json()["detail"]
+
+
+def test_a_dated_model_id_is_priced_as_its_family_not_as_unknown():
+    assert model_routes.cost_usd(f"{HAIKU}-20261101", 1000, 100) == model_routes.cost_usd(HAIKU, 1000, 100)
+    assert model_routes.cost_usd(f"{HAIKU}-20261101", 200_000, 0) == pytest.approx(200_000 * 0.50 / 1e6)
+
+
+def test_an_unknown_model_is_priced_high_so_the_cap_still_holds():
+    opus = model_routes.cost_usd(OPUS, 1000, 1000)
+    assert model_routes.cost_usd("claude-opus-4-8", 1000, 1000) > opus
+
+
+def test_a_full_context_window_does_not_move_to_a_costlier_model(monkeypatch):
+    calls = fake_api(monkeypatch, "", "", "", stop="model_context_window_exceeded")
+    with pytest.raises(llm.BadAnswer):
+        llm.ask_json("p", SharedList)
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("error", [llm.ClaudeRefused("declined"), llm.BadAnswer("no answer")])
+def test_a_refused_or_unreadable_answer_is_a_plain_message_not_a_crash(monkeypatch, error):
+    from backend import content
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    monkeypatch.setenv("TAVILY_API_KEY", "test")
+
+    def fail(body):
+        raise error
+
+    monkeypatch.setattr(content, "plan_week", fail)
+    req = {"website": "https://x.example", "business_type": "gym", "neighborhood": "NW"}
+    res = TestClient(app).post("/api/content-plan", json={"request": req})
+    assert res.status_code == 502 and res.json()["detail"] and "Claude" not in res.json()["detail"]

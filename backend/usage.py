@@ -37,8 +37,10 @@ def today() -> list[dict]:
     if not USAGE_LOG.exists():
         return []
     day = datetime.now().astimezone().date().isoformat()
+    with _lock:  # never read a line another thread is still writing
+        text = USAGE_LOG.read_text()
     rows = []
-    for line in USAGE_LOG.read_text().splitlines():
+    for line in text.splitlines():
         try:
             row = json.loads(line)
         except ValueError:
