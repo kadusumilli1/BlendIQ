@@ -503,8 +503,9 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 .biz-pick .biz-logo-initial { display: grid; }
 .biz-logo-own { object-fit: cover; padding: 0; }
 .biz-pick:focus-visible, .biz-pic-remove:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.biz-pick-badge { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--border); color: var(--ink); }
+.biz-pick-badge { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--border); color: var(--ink); opacity: 0; }
 .biz-pic-remove { position: absolute; left: -7px; top: -7px; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 0.85rem; line-height: 1; cursor: pointer; opacity: 0; }
-.biz-pic:hover .biz-pic-remove, .biz-pic:focus-within .biz-pic-remove { opacity: 1; }
-@media (hover: none) { .biz-pic-remove { opacity: 1; } }
+/* Both badges wait for a hover or keyboard focus. Touch screens cannot hover, so there they stay visible. */
+.biz-pic:hover :is(.biz-pick-badge, .biz-pic-remove), .biz-pic:has(:focus-visible) :is(.biz-pick-badge, .biz-pic-remove) { opacity: 1; }
+@media (hover: none) { .biz-pick-badge, .biz-pic-remove { opacity: 1; } }
 .biz-pic-error { position: absolute; top: calc(100% + 8px); left: 0; z-index: 5; width: max-content; max-width: 260px; margin: 0; padding: 6px 10px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 0.82rem; }
