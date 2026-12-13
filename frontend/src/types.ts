@@ -61,6 +61,7 @@ export interface FindCustomersResponse {
   summary: string;
   gaps: Gap[];
   praise: Gap[];
+  own: Gap[]; // the owner's own reviews: complaints to fix and praise to keep (missing in older saved results)
   source: "live" | "cache" | "sample";
 }
 

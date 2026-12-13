@@ -105,3 +105,45 @@ def test_praise_keeps_its_kind_through_verification():
                  quote="always gets me in the same day, no waiting", review_url=url)
     kept = verify_gaps([d], texts)
     assert len(kept) == 1 and kept[0].kind == "praise" and kept[0].competitor == "X Clinic"
+
+
+def test_own_reviews_are_read_only_with_a_business_name(monkeypatch):
+    from backend import leads
+    from backend.models import AnalyzeRequest, GapList
+    req = AnalyzeRequest(website="https://mine.example", business_type="coffee shop", neighborhood="East Austin")
+    own_url = "https://www.yelp.com/biz/my-cafe-austin"
+    own_text = "The line was out the door and we waited 25 minutes for two lattes. Rosa remembered my order."
+    searched = []
+
+    def fake_reviews(c, city):
+        searched.append(c.name)
+        return ({own_url: (c.name, own_text)}, True)
+
+    def fake_ask(prompt, model):
+        assert "owner's own coffee shop" in prompt and model is GapList
+        return GapList(gaps=[
+            GapDraft(competitor="?", kind="complaint", want="shorter waits", review_url=own_url,
+                     quote="we waited 25 minutes for two lattes"),
+            GapDraft(competitor="?", kind="praise", want="remembers regulars", review_url=own_url,
+                     quote="Rosa remembered my order and asked about my dog"),   # not on the page: dropped
+        ])
+
+    monkeypatch.setattr(leads, "reviews_for", fake_reviews)
+    monkeypatch.setattr(leads, "ask_json", fake_ask)
+    monkeypatch.setattr(leads, "read_sites", lambda url, comps: ({}, {}, True))
+
+    res = leads.find_customers(req, [], "My Cafe")
+    assert searched == ["My Cafe"] and res.gaps == []
+    assert [(g.kind, g.competitor) for g in res.own] == [("complaint", "My Cafe")]
+    assert "1 from your own reviews" in res.summary
+
+    searched.clear()
+    assert leads.find_customers(req, [], "").own == [] and searched == []
+
+
+def test_find_customers_needs_competitors_or_a_business_name(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    monkeypatch.setenv("TAVILY_API_KEY", "x")
+    body = json.loads(SAMPLE.read_text())
+    res = client.post("/api/find-customers", json={"request": body["request"], "competitors": []})
+    assert res.status_code == 422

@@ -101,7 +101,7 @@ export default function App() {
       case "overview": return <Overview result={r} done={done} onToggle={toggle} onNavigate={navigate} />;
       case "intel": return <><ScoreBanner result={r} /><SharedLines run={r} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
-      case "customers": return <FindCustomers key={leadsKey(r)} run={r} />;
+      case "customers": return <FindCustomers key={leadsKey(r)} run={r} businessName={name} />;
       case "compliance": return <Compliance key={req.website + req.city + stateOf(req)} run={r} />;
       case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city + stateOf(req)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;

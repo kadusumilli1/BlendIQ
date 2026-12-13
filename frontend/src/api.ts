@@ -38,11 +38,11 @@ export async function health(): Promise<Health> {
   return res.json();
 }
 
-export async function findCustomers(request: AnalyzeRequest, competitors: Competitor[]): Promise<FindCustomersResponse> {
+export async function findCustomers(request: AnalyzeRequest, competitors: Competitor[], businessName = ""): Promise<FindCustomersResponse> {
   const res = await fetch("/api/find-customers", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ request, competitors }),
+    body: JSON.stringify({ request, competitors, business_name: businessName }),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

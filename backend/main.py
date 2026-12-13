@@ -103,9 +103,9 @@ def sample_leads() -> FindCustomersResponse:
 @app.post("/api/find-customers", response_model=FindCustomersResponse)
 def find_customers(body: FindCustomersRequest) -> FindCustomersResponse:
     _require_keys()
-    if not body.competitors:
+    if not body.competitors and not body.business_name.strip():
         raise HTTPException(422, "No competitors yet. Run the analysis first.")
-    return leads.find_customers(body.request, body.competitors)
+    return leads.find_customers(body.request, body.competitors, body.business_name[:120])
 
 
 @app.get("/api/sample-permits", response_model=PermitsResponse)

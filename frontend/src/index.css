@@ -267,6 +267,10 @@ blockquote.owner a { color: var(--accent); }
 .gap-pitch .muted { margin: 0 0 10px; }
 .gap-todo { margin: 12px 0 0; color: var(--muted); font-size: 0.94rem; }
 .praise-head { margin: 22px 0 0; font-size: 1.05rem; }
+.own-head { margin: 22px 0 4px; font-size: 1.05rem; }
+.own-label { margin: 14px 0 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.own-none { margin: 14px 0 0; }
+.own { padding-bottom: 6px; }
 .gap-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
 .comp-list, .agenda { list-style: none; margin: 0; padding: 0; }

@@ -7,8 +7,8 @@ import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
 import { ExampleBlock, useExample } from "./Example";
 
 const STEPS: readonly Step[] = [
-  { label: "Finding your competitors' review pages", at: 0 },
-  { label: "Reading their reviews", at: 5000 },
+  { label: "Finding review pages for you and your competitors", at: 0 },
+  { label: "Reading the reviews", at: 5000 },
   { label: "Pulling out complaints, verifying every quote", at: 10000 },
   { label: "Writing how you can answer each one", at: 20000 },
 ];
@@ -46,7 +46,45 @@ function GapItem({ gap, chip, copied, onCopy }: { gap: Gap; chip: string; copied
   );
 }
 
-export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
+// A quoted review with its link; used for the owner's own complaints and praise and for competitor praise.
+function ReviewQuote({ gap }: { gap: Gap }) {
+  return (
+    <article className="gap">
+      <h4>{gap.want}</h4>
+      <blockquote>
+        “{gap.quote}”
+        <a href={gap.review_url} target="_blank" rel="noreferrer">
+          {[gap.competitor, gap.site, gap.date].filter(Boolean).join(" · ")} ↗
+        </a>
+      </blockquote>
+    </article>
+  );
+}
+
+// What the owner's own customers say: the first section when the business has public reviews.
+function OwnReviews({ own, name }: { own: Gap[]; name: string }) {
+  const fix = own.filter((g) => g.kind === "complaint");
+  const keep = own.filter((g) => g.kind === "praise");
+  if (own.length === 0) {
+    return (
+      <p className="muted own-none">
+        No review text for {name} could be read. BlendIQ reads Tripadvisor pages and Yelp search results; Google reviews are not read yet.
+      </p>
+    );
+  }
+  return (
+    <div className="own">
+      <h4 className="own-head">What your customers say about {name}</h4>
+      {fix.length > 0 && <p className="own-label">Worth fixing</p>}
+      {fix.map((g) => <ReviewQuote key={g.quote} gap={g} />)}
+      {keep.length > 0 && <p className="own-label">Keep saying this</p>}
+      {keep.map((g) => <ReviewQuote key={g.quote} gap={g} />)}
+    </div>
+  );
+}
+
+export default function FindCustomers({ run, businessName = "" }: { run: AnalyzeResponse; businessName?: string }) {
+  const name = businessName.trim();
   const isSample = run.source === "sample";
   const key = leadsKey(run);
   const [leads, setLeads] = useState<FindCustomersResponse | null>(() => (isSample ? null : loadLeads(key)));
@@ -71,7 +109,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     setLoading(true);
     setError("");
     try {
-      const r = await findCustomers(run.request, run.competitors);
+      const r = await findCustomers(run.request, run.competitors, name);
       setLeads(r);
       saveLeads(key, r);
     } catch (e) {
@@ -87,23 +125,26 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
     setTimeout(() => setCopied(null), 1500);
   }
 
-  if (loading) return <section className="card"><StepProgress title="Reading what their customers say" steps={STEPS} /></section>;
+  if (loading) return <section className="card"><StepProgress title="Reading what customers say" steps={STEPS} /></section>;
   if (isSample && !leads) return <section className="card"><p className="muted">Loading sample leads…</p></section>;
 
   if (!leads) {
     const none = run.competitors.length === 0;
+    const rivals = none ? "" : run.competitors.map((c) => c.name).join(", ");
     return (
       <section className="card start">
-        <h3>Complaints in your competitors' reviews</h3>
+        <h3>{name ? "Reviews of you and your competitors" : "Complaints in your competitors' reviews"}</h3>
         <p className="muted">
-          BlendIQ reads public reviews of {none ? "your nearby competitors" : `${run.competitors.map((c) => c.name).join(", ")}`} and
-          matches each complaint to a fact on your own site. Every quote links to its review.
+          {name && <>BlendIQ reads public reviews of {name}: what to fix and what customers love. </>}
+          {!none && <>It also reads reviews of {rivals} and matches each complaint to a fact on your own site. </>}
+          Every quote links to its review.
         </p>
         {error && <p className="error" role="alert">{error}</p>}
-        {none ? (
-          <p className="notice">Your last analysis found no competitors to read. Re-run it with a broader neighborhood first.</p>
-        ) : (
-          <button type="button" className="btn primary" onClick={search}>Read competitor reviews</button>
+        {none && (
+          <p className="notice">Your last analysis found no competitors to read. Re-run it with a broader neighborhood to compare.</p>
+        )}
+        {(name || !none) && (
+          <button type="button" className="btn primary" onClick={search}>Read reviews</button>
         )}
       </section>
     );
@@ -111,10 +152,13 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
 
   const answered = leads.gaps.filter((g) => g.pitch).length;
   const praise = leads.praise ?? [];   // older saved results have no praise field
+  const own = leads.own ?? [];
+  // Older saved results never read own reviews, and the sample shop is fictional: show nothing for either.
+  const showOwn = !!name && !isSample && leads.own !== undefined;
   return (
     <section className="card">
       <div className="card-head">
-        <h3>What their customers want</h3>
+        <h3>What customers want</h3>
         <span className="pill">Quoted from public reviews</span>
       </div>
       <div className="gap-summary">
@@ -126,6 +170,8 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
         )}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {showOwn && <OwnReviews own={own} name={name} />}
+      {showOwn && <h4 className="own-head">What your competitors' customers want</h4>}
       {leads.gaps.length === 0 && (
         <p className="notice">
           No verified complaints in their public reviews right now.
@@ -138,17 +184,7 @@ export default function FindCustomers({ run }: { run: AnalyzeResponse }) {
       {praise.length > 0 && (
         <>
           <h4 className="praise-head">What their customers love</h4>
-          {praise.map((p) => (
-            <article className="gap" key={p.quote}>
-              <h4>{p.want}</h4>
-              <blockquote>
-                “{p.quote}”
-                <a href={p.review_url} target="_blank" rel="noreferrer">
-                  {[p.competitor, p.site, p.date].filter(Boolean).join(" · ")} ↗
-                </a>
-              </blockquote>
-            </article>
-          ))}
+          {praise.map((p) => <ReviewQuote key={p.quote} gap={p} />)}
         </>
       )}
       {example && (

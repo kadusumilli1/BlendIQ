@@ -20,7 +20,7 @@ When a route, pipeline step or contract field changes, update this file and the 
 | Route | Page | Flow |
 |---|---|---|
 | `POST /api/analyze` | Overview, Market Intelligence, Competitors, Strategy | `find_competitors` (search, Claude picks rivals, resolve homepages) → `extract_pages` (owner + rivals) → `analyzer.compare` (shared lines) → `compute_score` → `analyzer.rewrite` (Claude, voice) → `AnalyzeResponse` |
-| `POST /api/find-customers` | Find Customers | per competitor: `leads.reviews_for` (Yelp, Tripadvisor search, same city) → `find_gaps` (Claude) → verify quotes → `add_pitches` (Claude) → `FindCustomersResponse` |
+| `POST /api/find-customers` | Find Customers | in parallel: (1) with `business_name`, the owner's own reviews: `leads.reviews_for` → `find_own` (Claude: complaints to fix, praise to keep) → verify quotes → `own`; (2) per competitor: `reviews_for` (quoted name + city on Yelp, Tripadvisor; same city) → `find_gaps` (Claude) → verify quotes → `add_pitches` (Claude) → `gaps`, `praise` |
 | `POST /api/permits` | Compliance | `permits.search_pages` (`*.gov`, `*.us`; keep `.gov` or `.<state>.us`) → `read_pages` (extract) → `list_permits` (Claude) → `verify_permits` → `PermitsResponse` |
 | `POST /api/permits/ask` | Compliance, "Planning something new?" | same as `/api/permits`, searches about the owner's question |
 | `POST /api/events` | Community Events | two searches → extract → Claude lists events → verify quotes → `EventsResponse` |

@@ -129,6 +129,7 @@ class AnalyzeResponse(BaseModel):
 class FindCustomersRequest(BaseModel):
     request: AnalyzeRequest           # the onboarded business, from the saved run
     competitors: list[Competitor]     # from the saved run, so we don't search again
+    business_name: str = ""           # the owner's business name; when set, its own reviews are read too
 
 
 class GapDraft(BaseModel):  # Claude: one complaint (or praise) quoted from a review page
@@ -168,6 +169,7 @@ class FindCustomersResponse(BaseModel):
     summary: str                      # e.g. "3 of 5 competitors had readable reviews, 4 gaps verified"
     gaps: list[Gap]
     praise: list[Gap] = []            # what customers love about competitors; shown when gaps are few
+    own: list[Gap] = []               # the owner's own reviews: complaints to fix (kind=complaint) and praise to keep
     source: Literal["live", "cache", "sample"] = "live"
 
 

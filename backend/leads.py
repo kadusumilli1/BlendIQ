@@ -32,6 +32,7 @@ LINK_END = set(")]>\"' \n\t")
 MIN_QUOTE_WORDS = 4
 MAX_GAPS = 8
 MAX_PRAISE = 6
+MAX_OWN = 6             # complaints and praise kept from the owner's own reviews
 PER_COMPETITOR = 3      # gaps kept per competitor before the newest-first merge
 
 
@@ -72,13 +73,16 @@ def link_on_page(link: str, text: str) -> bool:
     return False
 
 
-def reviews_for(c: Competitor, city: str, state: str = "") -> tuple[dict[str, tuple[str, str]], bool]:
+def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], bool]:
     """One competitor's review text: ({url: (name, text)}, from_cache).
 
     Text is the extracted page for Tripadvisor and the search snippet for Yelp.
     """
     texts: dict[str, tuple[str, str]] = {}
-    kw = dict(query=" ".join(f"{c.name} {city} {state} reviews".split()), include_domains=REVIEW_DOMAINS, max_results=5)
+    # Quoted name + city finds that exact business; adding the state or "reviews" ranked
+    # similar businesses above it in live tests. in_city() still checks the city.
+    query = f'"{c.name}" {city}'
+    kw = dict(query=query, include_domains=REVIEW_DOMAINS, max_results=5)
     raw, cached = _cached("reviewsearch", kw, lambda: _tavily().search(**kw))
     page = ""
     for r in raw.get("results", []):
@@ -143,6 +147,33 @@ def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]], limit: int
     return verify_gaps(ask_json(prompt, GapList).gaps, texts)[:limit]
 
 
+def find_own(req: AnalyzeRequest, texts: dict[str, tuple[str, str]], limit: int = MAX_OWN) -> list[Gap]:
+    """The owner's own reviews: what customers complain about (to fix) and praise (to keep saying)."""
+    if not texts:
+        return []
+    blocks = "\n\n".join(f"=== REVIEWS OF: {name} | {url} ===\n{text}" for url, (name, text) in texts.items())
+    prompt = (
+        f"These are public reviews of the owner's own {req.business_type} in {req.neighborhood}, {req.place}. "
+        "List specific complaints the owner could fix (kind=complaint), e.g. wait times, hours, parking, "
+        "cleanliness, price, a missing item; skip one-off rudeness. Also list up to 3 specific things "
+        "customers praise (kind=praise), e.g. a named staff member, a dish, a service; skip generic praise "
+        "like 'great place'. For each, set competitor to the business name in the header, copy the review "
+        "text EXACTLY as written, character for character, and set review_url to the link of that specific "
+        "review if one is printed next to it, else the page URL from the header. Copy the date as printed "
+        f"if one is shown near it, else leave it empty. At most {limit}.\n\n{blocks}"
+    )
+    return verify_gaps(ask_json(prompt, GapList).gaps, texts)[:limit]
+
+
+def _own_reviews(req: AnalyzeRequest, business_name: str) -> tuple[int, list[Gap], bool]:
+    """(pages read, verified complaints and praise, from_cache) for the owner's own business."""
+    if not business_name.strip():
+        return 0, [], True
+    me = Competitor(name=business_name.strip(), url=req.website)
+    texts, cached = reviews_for(me, req.city)
+    return len(texts), find_own(req, texts), cached
+
+
 def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRequest) -> list[Gap]:
     """One Claude call: how the owner answers each gap, using only facts from their own site."""
     if not gaps or not owner_text:
@@ -171,7 +202,7 @@ def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRe
 def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[int, list[Gap], list[Gap], bool]:
     """search -> read -> gaps -> pitches for one competitor.
     Returns (pages read, complaint gaps, praise, from_cache)."""
-    texts, cached = reviews_for(c, req.city, req.state_name)
+    texts, cached = reviews_for(c, req.city)
     found = find_gaps(req, texts, PER_COMPETITOR + 2)
     gaps = [g for g in found if g.kind == "complaint"][:PER_COMPETITOR]
     praise = [g for g in found if g.kind == "praise"][:2]
@@ -179,24 +210,28 @@ def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[
     return len(texts), gaps, praise, cached
 
 
-def find_customers(req: AnalyzeRequest, competitors: list[Competitor]) -> FindCustomersResponse:
-    """Every competitor runs its own pipeline in parallel; the owner's site is read alongside."""
-    with ThreadPoolExecutor(max_workers=len(competitors) + 1) as pool:
+def find_customers(req: AnalyzeRequest, competitors: list[Competitor], business_name: str = "") -> FindCustomersResponse:
+    """Every competitor runs its own pipeline in parallel; the owner's site and own reviews are read alongside."""
+    with ThreadPoolExecutor(max_workers=len(competitors) + 2) as pool:
         owner = pool.submit(lambda: read_sites(req.website, competitors))   # same call as /api/analyze, usually cached
+        mine = pool.submit(_own_reviews, req, business_name)
         runs = list(pool.map(lambda c: _one_competitor(c, req, owner), competitors))
+        own_pages, own, own_cached = mine.result()
     gaps = sorted((g for _, gs, _, _ in runs for g in gs), key=_year, reverse=True)[:MAX_GAPS]
     praise = [p for _, _, ps, _ in runs for p in ps][:MAX_PRAISE]
     pages = sum(n for n, _, _, _ in runs)
     with_reviews = sum(1 for n, _, _, _ in runs if n)
-    all_cached = all(c for _, _, _, c in runs) and owner.result()[2]
+    all_cached = all(c for _, _, _, c in runs) and owner.result()[2] and own_cached
     return FindCustomersResponse(
         request=req,
         competitors_checked=len(competitors),
-        pages_read=pages,
+        pages_read=pages + own_pages,
         summary=(f"{with_reviews} of {len(competitors)} competitors had readable reviews, "
                  f"{len(gaps)} gap{'s' if len(gaps) != 1 else ''} verified"
-                 + (f", {len(praise)} thing{'s' if len(praise) != 1 else ''} customers love" if praise else "")),
+                 + (f", {len(praise)} thing{'s' if len(praise) != 1 else ''} customers love" if praise else "")
+                 + (f", {len(own)} from your own reviews" if own else "")),
         gaps=gaps,
         praise=praise,
+        own=own,
         source="cache" if all_cached else "live",
     )
