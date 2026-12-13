@@ -4,10 +4,10 @@ import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
 import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
-import { stateOf } from "./states";
+import { stateOf, whereLine } from "./states";
 import Sidebar from "./components/Sidebar";
 import AssistantOrb from "./components/AssistantOrb";
-import BusinessLogo from "./components/BusinessLogo";
+import BusinessPicture from "./components/BusinessPicture";
 import Onboarding from "./components/Onboarding";
 import AnalyzeProgress from "./components/AnalyzeProgress";
 import Overview from "./components/Overview";
@@ -128,11 +128,11 @@ export default function App() {
       <main className="main">
         <header className="topbar">
           <div className="biz-id">
-            <BusinessLogo website={req.website} name={name || host(req.website)} />
+            <BusinessPicture key={req.website} website={req.website} name={name || host(req.website)} />
             <div>
             <p className="biz">{name || host(req.website)}</p>
             <p className="biz-sub">
-              {`${req.neighborhood}, ${req.city}, ${stateOf(req)} · ${req.business_type}`}
+              {`${whereLine(req)} · ${req.business_type}`}
               {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
             </div>

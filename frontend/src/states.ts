@@ -16,3 +16,17 @@ export const US_STATES: Record<string, string> = {
 // Runs saved in the browser before `state` existed were all Texas.
 export const stateOf = (r: AnalyzeRequest) => r.state || "TX";
 export const stateName = (r: AnalyzeRequest) => US_STATES[stateOf(r)] ?? stateOf(r);
+
+// "10665 Shaenfield Rd, San Antonio, TX 78254" -> { city: "San Antonio", state: "TX" }
+export function cityStateFrom(address: string): { city: string; state: string } | null {
+  const m = address.match(/,\s*([^,\d]+?)\s*,\s*([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?(?:\s*,\s*(?:USA?|United States))?\s*$/);
+  const state = m?.[2].toUpperCase() ?? "";
+  return m && US_STATES[state] ? { city: m[1], state } : null;
+}
+
+// The location line under the business name, without repeating a city the address already ends with.
+export function whereLine(r: AnalyzeRequest): string {
+  const inAddress = cityStateFrom(r.neighborhood);
+  const repeated = inAddress?.city.toLowerCase() === r.city.toLowerCase() && inAddress.state === stateOf(r);
+  return repeated ? r.neighborhood : `${r.neighborhood}, ${r.city}, ${stateOf(r)}`;
+}

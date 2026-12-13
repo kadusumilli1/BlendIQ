@@ -6,6 +6,7 @@ const RUN = "blendiq:run";
 const NAME = "blendiq:name";
 const LEADS = "blendiq:leads";
 const PERMITS_DONE = "blendiq:permits-done";
+const PICTURE = "blendiq:picture";
 
 export function loadWorkspace(): { run: AnalyzeResponse | null; name: string } {
   try {
@@ -30,6 +31,7 @@ export function clearWorkspace() {
   localStorage.removeItem(NAME);
   localStorage.removeItem(LEADS);
   localStorage.removeItem(PERMITS_DONE);
+  localStorage.removeItem(PICTURE);
 }
 
 // Leads belong to one analysis: same business, place and competitors. Anything else is stale.
@@ -73,6 +75,30 @@ export function saveDonePermits(key: string, names: string[]) {
   } catch {
     // storage full or disabled: the list still works until reload
   }
+}
+
+// The owner's uploaded picture, kept for one website so another business never shows it.
+export function loadPicture(website: string): string | null {
+  try {
+    const raw = localStorage.getItem(PICTURE);
+    const saved = raw ? (JSON.parse(raw) as { website: string; data: string }) : null;
+    return saved && saved.website === website ? saved.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePicture(website: string, data: string): boolean {
+  try {
+    localStorage.setItem(PICTURE, JSON.stringify({ website, data }));
+    return true;
+  } catch {
+    return false; // storage full or disabled
+  }
+}
+
+export function clearPicture() {
+  localStorage.removeItem(PICTURE);
 }
 
 export function downloadRun(run: AnalyzeResponse) {
