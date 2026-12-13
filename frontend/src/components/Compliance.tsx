@@ -4,6 +4,7 @@ import type { AnalyzeResponse, Permit, PermitsResponse } from "../types";
 import "./Compliance.css";
 import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
+import { loadDonePermits, saveDonePermits } from "../storage";
 
 const STEPS: readonly Step[] = [
   { label: "Searching City of Austin and Texas sites", at: 0 },
@@ -19,7 +20,21 @@ function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
 }
 
-function PermitItem({ permit }: { permit: Permit }) {
+// `onMark` adds the "I already have this" button; `onUndo` shows the short Completed form.
+function PermitItem({ permit, onMark, onUndo }: { permit: Permit; onMark?: () => void; onUndo?: () => void }) {
+  if (onUndo) {
+    return (
+      <article className="permit permit-done">
+        <div>
+          <h4>{permit.name}</h4>
+          <p className="permit-issuer muted small">
+            Issued by {permit.issuer} · <a href={permit.source_url} target="_blank" rel="noreferrer">{host(permit.source_url)} ↗</a>
+          </p>
+        </div>
+        <button type="button" className="btn ghost sm" onClick={onUndo}>Move back</button>
+      </article>
+    );
+  }
   return (
     <article className="permit">
       <h4>{permit.name}</h4>
@@ -29,10 +44,13 @@ function PermitItem({ permit }: { permit: Permit }) {
         “{permit.quote}”
         <a href={permit.source_url} target="_blank" rel="noreferrer">{host(permit.source_url)} ↗</a>
       </blockquote>
-      <button type="button" className="btn ghost sm permit-agent" disabled
-        title="Coming soon: an AI agent fills in this application and files it for you">
-        Have an AI agent fill and file this <span className="soon">Coming soon</span>
-      </button>
+      <div className="permit-actions">
+        {onMark && <button type="button" className="btn ghost sm" onClick={onMark}>I already have this</button>}
+        <button type="button" className="btn ghost sm permit-agent" disabled
+          title="Coming soon: an AI agent fills in this application and files it for you">
+          Have an AI agent fill and file this <span className="soon">Coming soon</span>
+        </button>
+      </div>
     </article>
   );
 }
@@ -99,6 +117,14 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
   const [result, setResult] = useState<PermitsResponse | null>(() => (isSample ? null : found.get(key) ?? null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"todo" | "done">("todo");
+  const [done, setDone] = useState<string[]>(() => loadDonePermits(key));
+
+  function mark(name: string, isDone: boolean) {
+    const next = isDone ? [...done, name] : done.filter((n) => n !== name);
+    setDone(next);
+    saveDonePermits(key, next);
+  }
 
   // Sample workspaces only ever show sample permits; never call the live search for a fictional shop.
   useEffect(() => {
@@ -163,7 +189,34 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
           No permit could be verified on the pages found. That does not mean you need none: ask the City of {city}.
         </p>
       )}
-      {result.permits.map((p) => <PermitItem key={p.name} permit={p} />)}
+      {result.permits.length > 0 && (() => {
+        const todo = result.permits.filter((p) => !done.includes(p.name));
+        const have = result.permits.filter((p) => done.includes(p.name));
+        return (
+          <>
+            <div className="permit-tabs" role="tablist" aria-label="Permits">
+              <button type="button" role="tab" id="tab-todo" aria-selected={tab === "todo"} aria-controls="panel-permits"
+                className={tab === "todo" ? "on" : ""} onClick={() => setTab("todo")}>
+                To check <span className="count">{todo.length}</span>
+              </button>
+              <button type="button" role="tab" id="tab-done" aria-selected={tab === "done"} aria-controls="panel-permits"
+                className={tab === "done" ? "on" : ""} onClick={() => setTab("done")}>
+                Completed <span className="count">{have.length}</span>
+              </button>
+            </div>
+            <div id="panel-permits" role="tabpanel" aria-labelledby={tab === "todo" ? "tab-todo" : "tab-done"}>
+              {tab === "todo" && todo.map((p) => <PermitItem key={p.name} permit={p} onMark={() => mark(p.name, true)} />)}
+              {tab === "todo" && todo.length === 0 && (
+                <p className="permit-empty muted">You have every permit on this list. They are under Completed.</p>
+              )}
+              {tab === "done" && have.map((p) => <PermitItem key={p.name} permit={p} onUndo={() => mark(p.name, false)} />)}
+              {tab === "done" && have.length === 0 && (
+                <p className="permit-empty muted">Nothing here yet. Press “I already have this” on a permit to move it here.</p>
+              )}
+            </div>
+          </>
+        );
+      })()}
       {example && (
         <ExampleBlock what="verified permits">
           {example.permits.map((p) => <PermitItem key={`ex-${p.name}`} permit={p} />)}

@@ -4,6 +4,7 @@ import type { AnalyzeResponse, FindCustomersResponse } from "./types";
 const RUN = "blendiq:run";
 const NAME = "blendiq:name";
 const LEADS = "blendiq:leads";
+const PERMITS_DONE = "blendiq:permits-done";
 
 export function loadWorkspace(): { run: AnalyzeResponse | null; name: string } {
   try {
@@ -27,6 +28,7 @@ export function clearWorkspace() {
   localStorage.removeItem(RUN);
   localStorage.removeItem(NAME);
   localStorage.removeItem(LEADS);
+  localStorage.removeItem(PERMITS_DONE);
 }
 
 // Leads belong to one analysis: same business, place and competitors. Anything else is stale.
@@ -50,6 +52,25 @@ export function saveLeads(key: string, leads: FindCustomersResponse) {
     localStorage.setItem(LEADS, JSON.stringify({ key, leads }));
   } catch {
     // storage full or disabled: leads still show until reload
+  }
+}
+
+// Permits the owner says they already hold, by name, for one business (same key idea as leads).
+export function loadDonePermits(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(PERMITS_DONE);
+    const saved = raw ? (JSON.parse(raw) as { key: string; names: string[] }) : null;
+    return saved && saved.key === key ? saved.names : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveDonePermits(key: string, names: string[]) {
+  try {
+    localStorage.setItem(PERMITS_DONE, JSON.stringify({ key, names }));
+  } catch {
+    // storage full or disabled: the list still works until reload
   }
 }
 
