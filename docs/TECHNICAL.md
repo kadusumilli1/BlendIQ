@@ -21,7 +21,7 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
    (raw Tavily responses)     (verify, score, badges)
 ```
 
-**Stack:** Python 3.11, FastAPI, Pydantic, `anthropic` SDK, `tavily-python` · React 18, TypeScript, Vite (no UI libraries) · Model `claude-opus-5-5`, overridable with `BLENDIQ_MODEL`.
+**Stack:** Python 3.11, FastAPI, Pydantic, `anthropic` SDK, `tavily-python` · React 18, TypeScript, Vite (no UI libraries) · Models routed per task (`backend/model_routes.py`).
 
 ## Pipeline: one `POST /api/analyze`
 

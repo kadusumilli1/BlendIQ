@@ -8,10 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from backend import analyzer, content, events, leads, permits, site_logo, tavily_pipeline
+from backend import analyzer, content, events, leads, permits, site_logo, tavily_pipeline, usage
 from backend.models import (
     AnalyzeRequest, AnalyzeResponse, ContentPlanRequest, ContentPlanResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
     PermitQuestion,
@@ -39,6 +40,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(usage.BudgetExceeded)
+def over_budget(request: Request, exc: usage.BudgetExceeded) -> JSONResponse:
+    return JSONResponse(status_code=429, content={"detail": str(exc)})
 
 
 @app.get("/health")

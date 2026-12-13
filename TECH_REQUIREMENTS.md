@@ -26,7 +26,7 @@ React (Vite, :5173) ──/api proxy──▶ FastAPI (:8000) backend/main.py
      → cache/*.json                 + badges in code
 ```
 
-Model: `claude-opus-5-5` by default; override with `BLENDIQ_MODEL` in `.env`. Claude calls use `client.messages.parse(output_format=<PydanticModel>)` so outputs are schema-validated.
+Model: chosen per task in `backend/model_routes.py` by the answer schema's name; there is no default. Claude calls send the schema as `output_config.format` and are validated with Pydantic.
 
 ## 3. Pipeline steps
 
@@ -125,4 +125,4 @@ Schema changes (`models.py` ↔ `types.ts` ↔ `sample_run.json`) go through P4 
 
 ## 9. Cost
 
-Per live run: 1 Tavily search + 1 extract (6 URLs) + 3 Claude calls. Cached reruns spend only the Claude calls. On `claude-opus-5-5` ($4 / $20 per M tokens) a run is roughly $0.10-$0.40 depending on page size; set `BLENDIQ_MODEL=claude-sonnet-5-5` to halve it.
+Haiku 5.5 ($0.10 / $0.50 per M tokens) picks, matches and extracts; Sonnet 5.5 ($2 / $10) writes posts and rewrites and lists permits; Opus 5.5 ($4 / $20) is used only after a cheaper answer fails validation. Spend is capped per day (`BLENDIQ_DAILY_BUDGET_USD`) and repeated requests are answered from `cache/`. Real cost per run: `python -m backend.usage`.

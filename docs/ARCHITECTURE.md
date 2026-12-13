@@ -12,7 +12,8 @@ When a route, pipeline step or contract field changes, update this file and the 
 | API server | `backend/main.py` (FastAPI) | Routes below; returns `503` when a key is missing |
 | Contract | `backend/models.py` = `frontend/src/types.ts` = `data/sample_*.json` | `AnalyzeRequest` (website, business_type, neighborhood, city, state, voice) and every response |
 | Search and read | `backend/tavily_pipeline.py` | Tavily search and extract, all through `_cached()` into `cache/` |
-| Claude | `backend/llm.py: ask_json()` | Every model call; output validated against a Pydantic model |
+| Claude | `backend/llm.py: ask_json()` | Every model call; output validated against a Pydantic model; repeated requests answered from `cache/` |
+| Model routing and spend | `backend/model_routes.py`, `backend/usage.py` | Model per task (Haiku or Sonnet, Opus only after a failed answer); spend log and daily cap (`429`) |
 | Checks in code | `analyzer.py`, `permits.verify_permits`, `leads`, `events`, `content` | Keep only quotes found word for word on the page they cite |
 
 ## Routes and flows

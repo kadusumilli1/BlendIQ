@@ -34,7 +34,9 @@ Keys: Anthropic key from [console.anthropic.com](https://console.anthropic.com) 
 | Steps 1-2 from the CLI | `.venv/bin/python -m backend.tavily_pipeline --website https://shop.com --type "coffee shop" --neighborhood "East Austin"` |
 | Health check | `curl 127.0.0.1:8000/health` |
 
-Optional `.env` setting: `BLENDIQ_MODEL` (default `claude-opus-5-5`).
+Optional `.env` setting: `BLENDIQ_DAILY_BUDGET_USD` (default `2.00`). At the cap, new AI calls are refused with a plain message until midnight.
+
+Each task has its own model in `backend/model_routes.py` (Haiku or Sonnet; Opus only when a cheaper answer fails). See today's spend with `.venv/bin/python -m backend.usage`. `BLENDIQ_MODEL` is no longer read.
 
 ## Team split
 
