@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 from backend.analyzer import badges_for, normalize, quote_in
 from backend.llm import ask_json
 from backend.models import (
-    AnalyzeRequest, Competitor, FindCustomersResponse, Gap, GapDraft, GapList, PitchList,
+    US_STATES, AnalyzeRequest, Competitor, FindCustomersResponse, Gap, GapDraft, GapList, PitchList,
 )
 from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily, read_sites
 
@@ -55,11 +55,41 @@ def is_review_page(url: str) -> bool:
     return False
 
 
+def _squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower().replace("&", "and").replace("%27", ""))
+
+
+def _listing(url: str) -> tuple[str, str]:
+    """(business-and-city, city part) as the review URL spells them.
+    Yelp: /biz/name-city-2. Tripadvisor: ...-Name_Words-City_State.html."""
+    path = urlparse(url).path.rstrip("/")
+    if path.startswith("/biz/"):
+        slug = _squash(re.sub(r"-\d+$", "", path.removeprefix("/biz/")))
+        return slug, slug
+    parts = path.removesuffix(".html").split("-")
+    return (_squash("".join(parts[-2:])), _squash(parts[-1])) if len(parts) > 1 else ("", "")
+
+
 def in_city(url: str, city: str) -> bool:
-    """The review page's URL names the city (Yelp slugs and Tripadvisor paths both do).
-    Stops a same-name business in another city from being read."""
-    squash = lambda t: re.sub(r"[^a-z]", "", t.lower())
-    return bool(squash(city)) and squash(city) in squash(urlparse(url).path)
+    """The review page's URL places it in this city: a Yelp slug ends with it, a Tripadvisor
+    path's location starts with it. Stops a same-name business elsewhere from being read."""
+    c, (_, where) = _squash(city), _listing(url)
+    return bool(c) and (where.endswith(c) if urlparse(url).path.startswith("/biz/") else where.startswith(c))
+
+
+def is_own_listing(url: str, text: str, name: str, city: str, state: str) -> bool:
+    """Strict match for the owner's own page: the URL spells exactly this name and city, and the
+    result text does not put that city in another state (Yelp URLs carry no state)."""
+    listing, _ = _listing(url)
+    yelp = urlparse(url).path.startswith("/biz/")
+    if listing != _squash(name) + _squash(city) + ("" if yelp else _squash(US_STATES[state])):
+        return False
+    if not city:
+        return False
+    codes = {v.lower(): k for k, v in US_STATES.items()} | {k.lower(): k for k in US_STATES}
+    names = "|".join(sorted(US_STATES.values(), key=len, reverse=True) + list(US_STATES))
+    found = re.findall(rf"(?i:{re.escape(city)}),\s*({names})\b", text)
+    return not found or state in {codes[f.lower()] for f in found}
 
 
 def link_on_page(link: str, text: str) -> bool:
@@ -73,7 +103,7 @@ def link_on_page(link: str, text: str) -> bool:
     return False
 
 
-def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], bool]:
+def reviews_for(c: Competitor, city: str, own_state: str = "") -> tuple[dict[str, tuple[str, str]], bool]:
     """One competitor's review text: ({url: (name, text)}, from_cache).
 
     Text is the extracted page for Tripadvisor and the search snippet for Yelp.
@@ -87,7 +117,13 @@ def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], b
     page = ""
     for r in raw.get("results", []):
         url = r["url"]
-        if not (is_review_page(url) and names_match(c.name, r.get("title", "")) and in_city(url, city)):
+        title = r.get("title", "")
+        if not is_review_page(url):
+            continue
+        if own_state:    # the owner's own reviews: another business must never be shown as theirs
+            if not is_own_listing(url, f"{title} {r.get('content') or ''}", c.name, city, own_state):
+                continue
+        elif not (names_match(c.name, title) and in_city(url, city)):
             continue
         if _host(url).endswith(EXTRACTABLE):
             page = page or url                            # first matching page
@@ -170,7 +206,7 @@ def _own_reviews(req: AnalyzeRequest, business_name: str) -> tuple[int, list[Gap
     if not business_name.strip():
         return 0, [], True
     me = Competitor(name=business_name.strip(), url=req.website)
-    texts, cached = reviews_for(me, req.city)
+    texts, cached = reviews_for(me, req.city, req.state)
     return len(texts), find_own(req, texts), cached
 
 

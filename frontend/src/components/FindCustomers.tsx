@@ -68,7 +68,7 @@ function OwnReviews({ own, name }: { own: Gap[]; name: string }) {
   if (own.length === 0) {
     return (
       <p className="muted own-none">
-        No review text for {name} could be read. BlendIQ reads Tripadvisor pages and Yelp search results; Google reviews are not read yet.
+        No review text for {name} could be read. Check the business name is spelled as Yelp or Tripadvisor list it. Google reviews are not read yet.
       </p>
     );
   }
@@ -86,7 +86,7 @@ function OwnReviews({ own, name }: { own: Gap[]; name: string }) {
 export default function FindCustomers({ run, businessName = "" }: { run: AnalyzeResponse; businessName?: string }) {
   const name = businessName.trim();
   const isSample = run.source === "sample";
-  const key = leadsKey(run);
+  const key = leadsKey(run, businessName);
   const [leads, setLeads] = useState<FindCustomersResponse | null>(() => (isSample ? null : loadLeads(key)));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

@@ -29,14 +29,13 @@ export function normalizeUrl(u: string): string {
   return /^https?:\/\//i.test(t) ? t : `https://${t}`;
 }
 
-// A street address that names its city and state wins over the City and State boxes.
+// Fills City and State from a street address that names them; the owner can still change the boxes.
 export function withAddressCity(d: Draft): Draft {
   const found = d.place === "address" ? cityStateFrom(d.neighborhood) : null;
   return found ? { ...d, ...found } : d;
 }
 
-export function toRequest(draft: Draft): AnalyzeRequest {
-  const d = withAddressCity(draft);
+export function toRequest(d: Draft): AnalyzeRequest {
   return {
     website: normalizeUrl(d.website),
     business_type: d.businessType.trim(),

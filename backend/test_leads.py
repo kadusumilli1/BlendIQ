@@ -115,7 +115,7 @@ def test_own_reviews_are_read_only_with_a_business_name(monkeypatch):
     own_text = "The line was out the door and we waited 25 minutes for two lattes. Rosa remembered my order."
     searched = []
 
-    def fake_reviews(c, city):
+    def fake_reviews(c, city, own_state=""):
         searched.append(c.name)
         return ({own_url: (c.name, own_text)}, True)
 
@@ -147,3 +147,19 @@ def test_find_customers_needs_competitors_or_a_business_name(monkeypatch):
     body = json.loads(SAMPLE.read_text())
     res = client.post("/api/find-customers", json={"request": body["request"], "competitors": []})
     assert res.status_code == 422
+
+
+def test_own_listing_must_be_exactly_this_business_in_this_state():
+    from backend.leads import in_city, is_own_listing
+    yelp = "https://www.yelp.com/biz/joes-pizza-austin-2"
+    assert is_own_listing(yelp, "JOE'S PIZZA - 1 Main St, Austin, Texas", "Joe's Pizza", "Austin", "TX")
+    assert is_own_listing("https://www.tripadvisor.com/Restaurant_Review-g1-d2-Reviews-Joe_s_Pizza-Austin_Texas.html",
+                          "", "Joe's Pizza", "Austin", "TX")
+    for url, text, state in (
+        ("https://www.yelp.com/biz/trader-joes-pizza-austin", "", "TX"),     # another business
+        ("https://www.yelp.com/biz/joes-pizza-dallas", "", "TX"),            # another city
+        (yelp, "Joe's Pizza, 9 Elm St, Austin, MN 55912", "TX"),             # same city name, other state
+        ("https://www.tripadvisor.com/Restaurant_Review-g1-d2-Reviews-Joe_s_Pizza-Austin_Minnesota.html", "", "TX"),
+    ):
+        assert not is_own_listing(url, text, "Joe's Pizza", "Austin", state), url
+    assert not in_city("https://www.yelp.com/biz/austin-java-dallas", "Austin")

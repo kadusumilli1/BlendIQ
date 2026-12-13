@@ -23,10 +23,16 @@ export function BusinessFields({ draft, onChange }: Props) {
       </div>
       <div className="fields">
         {isAddress
-          ? <label>Street address<input required placeholder="1200 E 6th St, Austin, TX 78702" autoComplete="street-address" value={draft.neighborhood} onChange={set("neighborhood")} onBlur={() => onChange(withAddressCity(draft))} /></label>
+          ? <label>Street address<input required placeholder="1200 E 6th St, Austin, TX 78702" autoComplete="street-address" value={draft.neighborhood}
+              onChange={(e) => {
+                const next = { ...draft, neighborhood: e.target.value };
+                // A finished ZIP means the address is complete, so Enter submits with the right city.
+                onChange(/\d{5}(-\d{4})?\s*$/.test(e.target.value) ? withAddressCity(next) : next);
+              }}
+              onBlur={() => onChange(withAddressCity(draft))} /></label>
           : <label>Neighborhood<input required placeholder="East Austin" value={draft.neighborhood} onChange={set("neighborhood")} /></label>}
         <div className="city-state">
-          <label>City<input required placeholder="Austin" value={draft.city} onChange={set("city")} /></label>
+          <label>City<input required pattern=".*\S.*" placeholder="Austin" value={draft.city} onChange={set("city")} /></label>
           <label>State
             <select required value={draft.state} onChange={(e) => onChange({ ...draft, state: e.target.value })}>
               <option value="" disabled>Select</option>

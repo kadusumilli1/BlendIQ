@@ -21,7 +21,8 @@ export const stateName = (r: AnalyzeRequest) => US_STATES[stateOf(r)] ?? stateOf
 export function cityStateFrom(address: string): { city: string; state: string } | null {
   const m = address.match(/,\s*([^,\d]+?)\s*,\s*([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?(?:\s*,\s*(?:USA?|United States))?\s*$/);
   const state = m?.[2].toUpperCase() ?? "";
-  return m && US_STATES[state] ? { city: m[1], state } : null;
+  const unit = /^(suite|ste|unit|apt|floor|fl|bldg|building|po box)\b/i.test(m?.[1] ?? "");
+  return m && US_STATES[state] && !unit ? { city: m[1], state } : null;
 }
 
 // The location line under the business name, without repeating a city the address already ends with.
