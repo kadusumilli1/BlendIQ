@@ -8,10 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from backend import analyzer, content, events, leads, permits, site_logo, tavily_pipeline
+from backend import analyzer, content, events, leads, llm, permits, site_logo, tavily_pipeline, usage
 from backend.models import (
     AnalyzeRequest, AnalyzeResponse, ContentPlanRequest, ContentPlanResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
     PermitQuestion,
@@ -39,6 +40,22 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(usage.BudgetExceeded)
+def over_budget(request: Request, exc: usage.BudgetExceeded) -> JSONResponse:
+    return JSONResponse(status_code=429, content={"detail": str(exc)})
+
+
+# The owner sees these, so they name no vendor. The log keeps the details.
+@app.exception_handler(llm.ClaudeRefused)
+def ai_refused(request: Request, exc: llm.ClaudeRefused) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": "The AI service declined this request. Try different wording."})
+
+
+@app.exception_handler(llm.BadAnswer)
+def ai_unreadable(request: Request, exc: llm.BadAnswer) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": "The AI answer could not be read. Try again in a moment."})
 
 
 @app.get("/health")

@@ -14,7 +14,7 @@ export default function Sidebar({ page, onNavigate }: Props) {
       <nav aria-label="Main">
         {NAV.map((s) => (
           <div className="nav-section" key={s.section}>
-            <p className="nav-label">{s.section}</p>
+            {s.section && <p className="nav-label">{s.section}</p>}
             {s.items.map((item) => (
               <button
                 type="button"

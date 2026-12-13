@@ -33,7 +33,7 @@ export default function ScoreBanner({ result }: { result: AnalyzeResponse }) {
         ))}
         <li><span className="swatch own" aria-hidden="true" />Only on your site<b>{ownOnly}</b></li>
       </ul>
-      <p>{shared.length} of your {owner_sentence_count} sentences match a competitor word for word. The bar shows which shop each one matches.</p>
+      <p>{shared.length} of your {owner_sentence_count} sentences say the same thing as a competitor. The bar shows which shop each one matches.</p>
       <p className="muted">
         {read_status.summary}
         {source !== "live" && ` · ${source} run`}
