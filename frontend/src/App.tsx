@@ -3,8 +3,11 @@ import { analyze, loadSavedRun } from "./api";
 import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
-import { clearWorkspace, loadWorkspace, saveWorkspace } from "./storage";
+import { clearWorkspace, leadsKey, loadWorkspace, planKey, saveWorkspace } from "./storage";
+import { stateOf, whereLine } from "./states";
 import Sidebar from "./components/Sidebar";
+import AssistantOrb from "./components/AssistantOrb";
+import BusinessPicture from "./components/BusinessPicture";
 import Onboarding from "./components/Onboarding";
 import AnalyzeProgress from "./components/AnalyzeProgress";
 import Overview from "./components/Overview";
@@ -12,12 +15,11 @@ import InputForm from "./components/InputForm";
 import ScoreBanner from "./components/ScoreBanner";
 import SharedLines from "./components/SharedLines";
 import Rewrites from "./components/Rewrites";
-import { CalendarPage, ComingSoon, CompetitorsPage } from "./components/Pages";
-
-function greeting(d = new Date()) {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
+import FindCustomers from "./components/FindCustomers";
+import Compliance from "./components/Compliance";
+import CommunityEvents from "./components/CommunityEvents";
+import { ComingSoon, CompetitorsPage } from "./components/Pages";
+import ContentCalendar from "./components/ContentCalendar";
 
 function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
@@ -93,16 +95,18 @@ export default function App() {
 
   const r = result;
   const req = r.request;
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
   function body() {
     if (loading) return <section className="card"><AnalyzeProgress website={toRequest(draft).website} /></section>;
     switch (page) {
       case "overview": return <Overview result={r} done={done} onToggle={toggle} onNavigate={navigate} />;
-      case "intel": return <><ScoreBanner result={r} /><SharedLines shared={r.shared} ownerUrl={req.website} /></>;
+      case "intel": return <><ScoreBanner result={r} /><SharedLines run={r} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
+      case "customers": return <FindCustomers key={leadsKey(r, name)} run={r} businessName={name} />;
+      case "compliance": return <Compliance key={req.website + req.city + stateOf(req)} run={r} />;
+      case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city + stateOf(req)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
-      case "calendar": return <CalendarPage result={r} />;
+      case "calendar": return <ContentCalendar key={planKey(r)} run={r} />;
       case "settings":
         return (
           <InputForm
@@ -124,37 +128,31 @@ export default function App() {
       <Sidebar page={page} onNavigate={navigate} />
       <main className="main">
         <header className="topbar">
-          <div>
+          <div className="biz-id">
+            <BusinessPicture key={req.website} website={req.website} name={name || host(req.website)} />
+            <div>
             <p className="biz">{name || host(req.website)}</p>
             <p className="biz-sub">
-              {`${req.neighborhood}, ${req.city} · ${req.business_type}`}
+              {`${whereLine(req)} · ${req.business_type}`}
               {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
+            </div>
           </div>
-          <button type="button" className="btn primary lg" onClick={() => navigate("settings")}>✧ Re-run analysis</button>
+          <button type="button" className="btn ghost sm" onClick={() => navigate("settings")}>Edit business and re-run</button>
         </header>
 
-        <div className="hello">
-          <p className="eyebrow">{today}</p>
-          {page === "overview" ? (
-            <>
-              <h1>{greeting()}{name ? `, ${name.split(" ")[0]}` : ""}.</h1>
-              <p className="muted lead">Here's what Claude and Tavily found for you today.</p>
-            </>
-          ) : (
-            <h1>{LABEL[page]}</h1>
-          )}
-        </div>
+        {page !== "overview" && <h1 className="page-title">{LABEL[page]}</h1>}
 
         {r.source === "sample" && page === "overview" && (
           <p className="notice">
-            You're exploring sample data.{" "}
-            <button type="button" className="link" onClick={reset}>Onboard your business →</button>
+            This is sample data for a fictional coffee shop.{" "}
+            <button type="button" className="link" onClick={reset}>Check your own business</button>
           </p>
         )}
         {error && <p className="error" role="alert">{error}</p>}
         {body()}
       </main>
+      <AssistantOrb />
     </div>
   );
 }

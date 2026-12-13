@@ -19,7 +19,7 @@ export default function Rewrites({ rewrites }: { rewrites: Rewrite[] }) {
     <section className="card">
       <div className="card-head">
         <h3>Rewrites in your voice</h3>
-        <span className="pill claude">✧ Written by Claude, checked in code</span>
+        <span className="pill">Checked against your voice rules</span>
       </div>
       {rewrites.map((r, i) => (
         <article className="rewrite" key={r.before}>
@@ -29,8 +29,8 @@ export default function Rewrites({ rewrites }: { rewrites: Rewrite[] }) {
             Fact used: {r.fact_used} · <a href={r.source_url} target="_blank" rel="noreferrer">source ↗</a>
           </p>
           <div className="row">
-            <Badge ok={r.badges.no_never_say} label="No never-say words" />
-            <Badge ok={r.badges.uses_must_mention} label="Uses a must-mention" />
+            <Badge ok={r.badges.no_never_say} label="Avoids your banned words" />
+            <Badge ok={r.badges.uses_must_mention} label="Mentions your detail" />
             <button type="button" className="btn ghost sm" onClick={() => copy(r.after, i)}>{copied === i ? "Copied" : "Copy"}</button>
           </div>
         </article>

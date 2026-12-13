@@ -3,37 +3,37 @@ export type Page =
   | "strategy" | "social" | "calendar" | "events"
   | "compliance" | "assistant" | "settings";
 
-export interface NavItem { id: Page; label: string; icon: string; soon?: boolean }
+export interface NavItem { id: Page; label: string; soon?: boolean }
 
 export const NAV: { section: string; items: NavItem[] }[] = [
   {
     section: "Workspace",
     items: [
-      { id: "overview", label: "Overview", icon: "▦" },
-      { id: "intel", label: "Market Intelligence", icon: "◉" },
-      { id: "competitors", label: "Competitors", icon: "◎" },
-      { id: "customers", label: "Find Customers", icon: "♧", soon: true },
+      { id: "overview", label: "Overview" },
+      { id: "intel", label: "Market Intelligence" },
+      { id: "competitors", label: "Competitors" },
+      { id: "customers", label: "Find Customers" },
     ],
   },
   {
     section: "Grow your business",
     items: [
-      { id: "strategy", label: "Marketing Strategy", icon: "↗" },
-      { id: "social", label: "Social Media Studio", icon: "▣", soon: true },
-      { id: "calendar", label: "Content Calendar", icon: "▤" },
-      { id: "events", label: "Community Events", icon: "◇", soon: true },
+      { id: "strategy", label: "Marketing Strategy" },
+      { id: "social", label: "Social Media Studio", soon: true },
+      { id: "calendar", label: "Content Calendar" },
+      { id: "events", label: "Community Events" },
     ],
   },
   {
     section: "Manage",
     items: [
-      { id: "compliance", label: "Compliance", icon: "✓", soon: true },
-      { id: "assistant", label: "AI Assistant", icon: "✧", soon: true },
-      { id: "settings", label: "Business & voice", icon: "⚙" },
+      { id: "compliance", label: "Compliance" },
+      { id: "settings", label: "Business & voice" },
     ],
   },
 ];
 
-export const LABEL: Record<Page, string> = Object.fromEntries(
-  NAV.flatMap((s) => s.items.map((i) => [i.id, i.label])),
-) as Record<Page, string>;
+export const LABEL: Record<Page, string> = {
+  ...(Object.fromEntries(NAV.flatMap((s) => s.items.map((i) => [i.id, i.label]))) as Record<Page, string>),
+  assistant: "AI Assistant",
+};

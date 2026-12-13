@@ -1,4 +1,6 @@
 import { NAV, type Page } from "../nav";
+import Logo from "./Logo";
+import ThemeSwitch from "./ThemeSwitch";
 
 interface Props { page: Page; onNavigate: (p: Page) => void }
 
@@ -6,8 +8,8 @@ export default function Sidebar({ page, onNavigate }: Props) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <div className="logo">Blend<span>IQ</span></div>
-        <p className="brand-sub">Your AI marketing department</p>
+        <Logo stacked />
+        <p className="brand-sub">Stand out on Main Street</p>
       </div>
       <nav aria-label="Main">
         {NAV.map((s) => (
@@ -21,7 +23,6 @@ export default function Sidebar({ page, onNavigate }: Props) {
                 aria-current={page === item.id ? "page" : undefined}
                 onClick={() => onNavigate(item.id)}
               >
-                <span className="nav-icon" aria-hidden>{item.icon}</span>
                 <span>{item.label}</span>
                 {item.soon && <span className="soon">Soon</span>}
               </button>
@@ -29,11 +30,7 @@ export default function Sidebar({ page, onNavigate }: Props) {
           </div>
         ))}
       </nav>
-      <div className="powered">
-        <span className="chip claude">✧ Claude</span>
-        <span className="x">×</span>
-        <span className="chip tavily">⌕ Tavily</span>
-      </div>
+      <ThemeSwitch />
     </aside>
   );
 }

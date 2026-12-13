@@ -1,0 +1,86 @@
+{
+  "request": {
+    "website": "https://juniperstreetcoffee.example",
+    "business_type": "coffee shop",
+    "neighborhood": "East Austin",
+    "city": "Austin",
+    "state": "TX",
+    "voice": {
+      "tone_words": [
+        "warm",
+        "neighborly",
+        "unhurried"
+      ],
+      "sample": "Pull up a chair. Rosa probably already knows your order.",
+      "never_say": [
+        "artisanal",
+        "best in town",
+        "passionate"
+      ],
+      "must_mention": [
+        "Rosa",
+        "since 2014",
+        "Manor Road"
+      ]
+    }
+  },
+  "events": [
+    {
+      "name": "MLK Community March and Festival",
+      "date": "Jan. 18; 9:30 a.m. (march begins), 11 a.m.-3 p.m. (festival)",
+      "place": "1100 Congress Ave., Austin (march begins); 900 Chicon St., Austin (march ends, community festival location)",
+      "why": "The festival ends at Huston-Tillotson in East Austin and invites local businesses and vendors to take part.",
+      "idea": "Register as a festival vendor and run a coffee pop-up cart at the Huston-Tillotson festival grounds.",
+      "quote": "The annual community march will celebrate Dr. Martin Luther King Jr., with local businesses, non-profits and individuals invited to participate.",
+      "source_url": "https://communityimpact.com/east-austin/events/free-live-music-and-local-markets-8-east-austin-events-to-attend-in-january-february"
+    },
+    {
+      "name": "6th Annual East Austin Cello Fest with Austin Camerata",
+      "date": "Jan. 9-10; 2 p.m., 5 p.m., 8 p.m. (Jan. 9); 2 p.m., 5 p.m. (Jan. 10)",
+      "place": "2403 E. 16th St., Austin",
+      "why": "It is an East Austin cultural event, and every ticket already includes beverages.",
+      "idea": "Partner with The Cathedral to supply espresso drinks or a coffee bar for the afternoon shows.",
+      "quote": "Each ticket includes complimentary cocktails and other beverages.",
+      "source_url": "https://communityimpact.com/east-austin/events/free-live-music-and-local-markets-8-east-austin-events-to-attend-in-january-february"
+    },
+    {
+      "name": "Art in Cahoots",
+      "date": "Jan. 22, 10-11 a.m.",
+      "place": "1105 E. Cesar Chavez St., Austin",
+      "why": "This morning event at an East Austin library draws local parents and caregivers, who are core coffee customers.",
+      "idea": "Sponsor the session by donating coffee for caregivers and handing out a shop discount card.",
+      "quote": "The Terrazas Branch Library has partnered with The Dougherty Arts Center to host an art event for prekindergarten-age children and their caregivers.",
+      "source_url": "https://communityimpact.com/east-austin/events/free-live-music-and-local-markets-8-east-austin-events-to-attend-in-january-february"
+    },
+    {
+      "name": "New Year's Makers Market",
+      "date": "Jan. 30, 10 a.m.-2 p.m.",
+      "place": "8401 Cameron Road, Austin",
+      "why": "A free maker-and-baker market is a good fit for a local food and beverage vendor.",
+      "idea": "Apply to run a coffee booth or partner with AAPI bakers on a pastry-and-coffee pairing.",
+      "quote": "The Asian American Resource Center will host a market with over 20 local AAPI makers, bakers, community organizers and creatives.",
+      "source_url": "https://communityimpact.com/east-austin/events/free-live-music-and-local-markets-8-east-austin-events-to-attend-in-january-february"
+    },
+    {
+      "name": "Austin International Half",
+      "date": "1/17/27",
+      "place": "Downtown Austin",
+      "why": "Early-morning runners and spectators are a natural audience for coffee.",
+      "idea": "Set up a cheer station with a coffee cart along the course or sponsor post-race coffee.",
+      "quote": "Enjoy a mostly downhill course that takes you past some of Austin\u2019s finest locations and finishes downtown near the Texas State Capitol.",
+      "source_url": "https://www.austintexas.org/events/december-and-january"
+    },
+    {
+      "name": "Austin's New Year",
+      "date": "12/31/26",
+      "place": "Auditorium Shores",
+      "why": "This large free city celebration features local food and beverage vendors.",
+      "idea": "Apply as a local beverage vendor and serve late-night coffee and hot drinks.",
+      "quote": "The festivities feature a mix of national and local live music acts, local food and beverage vendors and a spectacular fireworks display at midnight.",
+      "source_url": "https://www.austintexas.org/events/december-and-january"
+    }
+  ],
+  "pages_read": 5,
+  "summary": "6 events on 2 pages",
+  "source": "sample"
+}

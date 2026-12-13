@@ -1,7 +1,4 @@
-import type { Rewrite } from "../types";
-
-// Example plan: spread the Claude rewrites over next week (Mon, Wed, Fri, Sat, ...).
-const SLOTS = [0, 2, 4, 5, 1, 3, 6];
+import type { Post } from "../types";
 
 export function nextWeek(today = new Date()): Date[] {
   const monday = new Date(today);
@@ -14,19 +11,14 @@ export function nextWeek(today = new Date()): Date[] {
   });
 }
 
-export function schedule(rewrites: Rewrite[]): (Rewrite | null)[] {
-  const days: (Rewrite | null)[] = Array(7).fill(null);
-  rewrites.slice(0, 7).forEach((r, i) => { days[SLOTS[i]] = r; });
-  return days;
-}
-
-export default function WeekCalendar({ rewrites }: { rewrites: Rewrite[] }) {
+// Next week at a glance: a dot on each day that has a written post.
+export default function WeekCalendar({ posts }: { posts: Post[] }) {
   const week = nextWeek();
-  const plan = schedule(rewrites);
+  const plan = week.map((_, i) => posts.find((p) => p.day === i) ?? null);
   return (
     <div className="week" role="list">
       {week.map((d, i) => (
-        <div className="day" role="listitem" key={d.toISOString()} title={plan[i]?.after ?? "Nothing planned"}>
+        <div className="day" role="listitem" key={d.toISOString()} title={plan[i]?.angle ?? "No post"}>
           <span className="dow">{d.toLocaleDateString("en-US", { weekday: "narrow" })}</span>
           <span className="dnum">{d.getDate()}</span>
           <span className={`dot${plan[i] ? " on" : ""}`} aria-label={plan[i] ? "Post planned" : "No post"} />

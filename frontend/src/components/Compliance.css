@@ -1,0 +1,24 @@
+/* Compliance page only; shared classes live in index.css. */
+.notice.permit-legal { margin: 12px 0 18px; }   /* outranks .notice in index.css */
+.permit { padding: 20px 0 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.permit h4 { font-size: 1.15rem; }
+.permit-issuer { margin: 4px 0 0; }
+.permit-why { margin: 10px 0 12px; line-height: 1.55; max-width: 75ch; }
+.permit blockquote { max-width: 75ch; }
+.permit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.permit-agent { gap: 8px; cursor: not-allowed; }
+.permit-tabs { display: flex; gap: 2px; margin: 0 0 4px; }
+.permit-tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.permit-tabs button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.permit-tabs button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.permit-tabs button.on { background: var(--panel); color: var(--ink); border-color: var(--border); }
+.permit-tabs button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.permit-done { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.permit-empty { padding: 20px 0 8px; border-top: 1px solid var(--line); margin: 0; }
+.permit-agent .soon { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.special { margin-top: 18px; padding: 18px 20px; border-radius: var(--r-lg); background: var(--panel); }
+.special h4 { margin: 0 0 6px; font-size: 1.1rem; }
+.special-form { display: flex; gap: 10px; margin-top: 12px; }
+.special-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--card, #fff); }
+.special-answer { margin-top: 14px; }
+.special-answer .permit:first-of-type { border-top: 0; }

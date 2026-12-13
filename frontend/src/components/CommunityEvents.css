@@ -1,0 +1,38 @@
+/* Community Events — page-local layout; shared chrome lives in index.css */
+
+.event {
+  padding: 20px 0 18px;
+  border-top: 1px solid var(--line);
+}
+
+.event h4 {
+  font-size: 1.15rem;
+  margin: 0 0 6px;
+}
+
+.event-meta {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+}
+
+.event-why {
+  margin: 0 0 12px;
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+.event-idea {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.event-idea .after {
+  margin: 0 0 10px;
+  font-weight: 560;
+}
+
+.event blockquote {
+  max-width: 75ch;
+}
