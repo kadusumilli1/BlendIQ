@@ -214,12 +214,12 @@ button.fact:hover .fact-label { text-decoration: underline; text-underline-offse
 /* ---------- Feature pages ---------- */
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 14px; }
 label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
-input, textarea {
+input, textarea, select {
   font: inherit; font-weight: 400; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--r);
   background: var(--card); color: var(--ink);
 }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.75; }
-input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
 fieldset { border: 1px solid var(--line); border-radius: var(--r-lg); margin: 14px 0 0; padding: 14px 16px; }
 legend { padding: 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--ink); }
 .presets, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
@@ -420,3 +420,7 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 .biz-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .biz-logo { width: 44px; height: 44px; flex: none; border-radius: 10px; object-fit: contain; background: var(--card); border: 1px solid var(--line); padding: 4px; }
 .biz-logo-initial { display: grid; place-items: center; padding: 0; background: var(--accent); color: var(--on-accent); border: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+
+/* City and State share one grid cell of the form */
+.city-state { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.city-state select { width: 100%; }

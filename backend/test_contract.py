@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from backend.analyzer import badges_for
 from backend.main import app
-from backend.models import AnalyzeResponse
+from backend.models import AnalyzeRequest, AnalyzeResponse
 
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample_run.json"
 client = TestClient(app)
@@ -34,3 +34,10 @@ def test_analyze_without_keys_returns_clear_503(monkeypatch):
     monkeypatch.delenv("TAVILY_API_KEY", raising=False)
     res = client.post("/api/analyze", json={"website": "https://x.example", "business_type": "coffee shop", "neighborhood": "East Austin"})
     assert res.status_code == 503
+
+
+def test_state_defaults_to_texas_and_rejects_unknown_codes():
+    base = {"website": "https://x.example", "business_type": "coffee shop", "neighborhood": "East Austin"}
+    assert AnalyzeRequest(**base).state == "TX"          # runs saved before the field existed
+    assert AnalyzeRequest(**base, city="Miami", state=" fl ").place == "Miami, Florida"
+    assert client.post("/api/analyze", json={**base, "state": "ZZ"}).status_code == 422

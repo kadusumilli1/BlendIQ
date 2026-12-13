@@ -48,7 +48,7 @@ Owner sentences (score denominator): markdown stripped, split on `.!?` and newli
 | POST | `/api/analyze` | `AnalyzeRequest` | `AnalyzeResponse`; `503` if a key is missing; `422` if the owner site can't be read |
 | POST | `/api/find-customers` | `{request: AnalyzeRequest, competitors}` | `FindCustomersResponse` (verified competitor-review gaps + pitches); `503` no key; `422` no competitors |
 | GET | `/api/sample-leads` | none | `FindCustomersResponse` from `data/sample_leads.json` |
-| POST | `/api/permits` | `AnalyzeRequest` | `PermitsResponse`: permits cited from official Austin/Texas pages, each quote verified; `503` no key |
+| POST | `/api/permits` | `AnalyzeRequest` | `PermitsResponse`: permits cited from official US government pages (.gov, or .us under a state code) for the request's city and state, each quote verified; `503` no key |
 | POST | `/api/permits/ask` | `PermitQuestion` {request, question 3-200 chars} | `PermitsResponse` for one special request (e.g. sidewalk tables), same verification; `422` bad question, `503` no key |
 | GET | `/api/sample-permits` | none | `PermitsResponse` from `data/sample_permits.json` |
 | POST | `/api/events` | `AnalyzeRequest` | `EventsResponse`: upcoming local events with a verified quote, date and idea; `503` no key |
@@ -64,6 +64,7 @@ CORS allows `http://localhost:5173` and `http://127.0.0.1:5173`.
   "business_type": "coffee shop",
   "neighborhood": "East Austin",
   "city": "Austin",
+  "state": "TX",
   "voice": {
     "tone_words": ["warm", "neighborly", "unhurried"],
     "sample": "Pull up a chair.",
@@ -120,7 +121,7 @@ Schema changes (`models.py` ↔ `types.ts` ↔ `sample_run.json`) go through P4 
 
 ## 8. Stretch (only after 1:45 PM, only if the core works)
 
-`backend/permits.py`: Tavily search limited to City of Austin / Texas state domains → extract top 3 → Claude lists permits, issuer, exact source URL → `drop_unsourced()` removes any permit whose URL wasn't extracted. The deterministic guard is already written; `find_permits()` is a stub.
+`backend/permits.py`: Tavily search limited to `*.gov` and `*.us`, kept only if `.gov` or `.<state>.us`, naming the city and state → extract top 3 → Claude lists permits, issuer, exact source URL → `drop_unsourced()` removes any permit whose URL wasn't extracted. The deterministic guard is already written; `find_permits()` is a stub.
 
 ## 9. Cost
 

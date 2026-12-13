@@ -3,6 +3,7 @@ import type { AnalyzeResponse } from "../types";
 import type { Page } from "../nav";
 import WeekCalendar from "./WeekCalendar";
 import { OWNER_CHIP, chipFor, sharedCounts } from "../chips";
+import { stateOf } from "../states";
 
 interface Props {
   result: AnalyzeResponse;
@@ -146,7 +147,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
               <li>
                 <button type="button" onClick={() => onNavigate("compliance")}>
                   <strong>Compliance</strong>
-                  <span>Permits for a {request.business_type} in {request.city}, each linked to its official page</span>
+                  <span>Permits for a {request.business_type} in {request.city}, {stateOf(request)}, each linked to its official page</span>
                 </button>
               </li>
             </ul>

@@ -1,6 +1,6 @@
 """Compliance: the permits and licenses a business likely needs, from official pages only.
 
-1. Tavily search limited to City of Austin / Texas state domains (ALLOWED_DOMAINS).
+1. Tavily search limited to government sites (.gov, .us) for the business's city and state.
 2. Extract the top result pages in one batch.
 3. Claude lists permits, each with a sentence copied from one of those pages.
 4. Code keeps a permit only if its page was extracted and its quote is on that page.
@@ -11,10 +11,13 @@ from urllib.parse import urldefrag, urlparse
 from backend.analyzer import normalize, quote_in, strip_markdown
 from backend.leads import MARKUP
 from backend.llm import ask_json
-from backend.models import AnalyzeRequest, Permit, PermitList, PermitsResponse
+from backend.models import US_STATES, AnalyzeRequest, Permit, PermitList, PermitsResponse
 from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily
 
-ALLOWED_DOMAINS = ["austintexas.gov", "texas.gov", "tabc.texas.gov", "dshs.texas.gov", "comptroller.texas.gov"]
+# Only US government bodies can register .gov. Anyone can register example.us, but names under a
+# state code (ci.<city>.<st>.us, co.<county>.<st>.us) are the locality namespace for governments.
+OFFICIAL_SUFFIXES = (".gov",) + tuple(f".{st.lower()}.us" for st in US_STATES)
+SEARCH_DOMAINS = ["*.gov", "*.us"]
 MAX_PAGES = 4
 PAGE_CHARS = 30_000     # per page sent to Claude
 MIN_QUOTE_WORDS = 4
@@ -25,7 +28,7 @@ MAX_QUESTION = 200      # chars of a special request sent to search and Claude
 def on_allowed_domain(url: str) -> bool:
     u = urlparse(url)
     host = (u.hostname or "").lower()
-    return u.scheme == "https" and any(host == d or host.endswith("." + d) for d in ALLOWED_DOMAINS)
+    return u.scheme == "https" and host.endswith(OFFICIAL_SUFFIXES)
 
 
 def drop_unsourced(permits: list[Permit], extracted_urls: list[str]) -> list[Permit]:
@@ -54,22 +57,22 @@ def verify_permits(drafts: list[Permit], pages: dict[str, str]) -> list[Permit]:
 
 
 def search_pages(req: AnalyzeRequest, question: str = "") -> tuple[list[str], bool]:
-    """Two searches in parallel: the city's permit pages, plus one slot for the state sales
-    tax page, which the first search rarely surfaces. With a special request (e.g. outdoor
+    """Two searches in parallel: the city's permit pages, plus one slot for the state's sales
+    tax registration page, which the first search rarely surfaces. With a special request (e.g. outdoor
     tables), both searches are about that request instead."""
     if question:
         queries = [
-            f"{req.city} Texas permit required to {question} {req.business_type}",
-            f"City of {req.city} {question} permit application requirements",
+            f"{req.place} permit required to {question} {req.business_type}",
+            f"City of {req.city} {req.state_name} {question} permit application requirements",
         ]
     else:
         queries = [
-            f"permits and licenses needed to open a {req.business_type} in {req.city} Texas",
-            "Who must obtain a Texas sales and use tax permit Comptroller FAQ sell tangible personal property",
+            f"permits and licenses needed to open a {req.business_type} in {req.place}",
+            f"{req.state_name} sales tax permit seller registration who must register to sell",
         ]
 
     def run(query: str) -> tuple[dict, bool]:
-        kw = dict(query=query, include_domains=ALLOWED_DOMAINS, search_depth="basic", max_results=6)
+        kw = dict(query=query, include_domains=SEARCH_DOMAINS, search_depth="basic", max_results=6)
         return _cached("permitsearch", kw, lambda: _tavily().search(**kw))
 
     with ThreadPoolExecutor(max_workers=len(queries)) as pool:
@@ -106,8 +109,9 @@ def list_permits(req: AnalyzeRequest, pages: dict[str, str], question: str = "")
            "needed for that request." if question else
            "wants to know which permits, licenses and registrations the business likely needs.")
     prompt = (
-        f"The owner of a {req.business_type} in {req.neighborhood}, {req.city}, Texas {ask} "
-        "Use ONLY the official pages below. Skip anything that does not apply.\n\n"
+        f"The owner of a {req.business_type} in {req.neighborhood}, {req.place} {ask} "
+        "Use ONLY the official pages below. Skip anything that does not apply, and skip every page "
+        f"or rule from a different city, county or state than {req.place}.\n\n"
         "For each one give:\n"
         "- name: the permit or license\n"
         "- issuer: the short name of the one agency that grants it, no parentheses\n"

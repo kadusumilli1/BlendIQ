@@ -72,13 +72,13 @@ def link_on_page(link: str, text: str) -> bool:
     return False
 
 
-def reviews_for(c: Competitor, city: str) -> tuple[dict[str, tuple[str, str]], bool]:
+def reviews_for(c: Competitor, city: str, state: str = "") -> tuple[dict[str, tuple[str, str]], bool]:
     """One competitor's review text: ({url: (name, text)}, from_cache).
 
     Text is the extracted page for Tripadvisor and the search snippet for Yelp.
     """
     texts: dict[str, tuple[str, str]] = {}
-    kw = dict(query=f"{c.name} {city} reviews", include_domains=REVIEW_DOMAINS, max_results=5)
+    kw = dict(query=" ".join(f"{c.name} {city} {state} reviews".split()), include_domains=REVIEW_DOMAINS, max_results=5)
     raw, cached = _cached("reviewsearch", kw, lambda: _tavily().search(**kw))
     page = ""
     for r in raw.get("results", []):
@@ -130,7 +130,7 @@ def find_gaps(req: AnalyzeRequest, texts: dict[str, tuple[str, str]], limit: int
         return []
     blocks = "\n\n".join(f"=== COMPETITOR: {name} | {url} ===\n{text}" for url, (name, text) in texts.items())
     prompt = (
-        f"These are public reviews of {req.business_type}s near {req.neighborhood}, {req.city}. "
+        f"These are public reviews of {req.business_type}s near {req.neighborhood}, {req.place}. "
         "List complaints or unmet wants that a different nearby shop could answer "
         "(e.g. parking, wait times, no seating, missing menu items, hours, price, noise). "
         "Skip one-off rudeness. Also list up to 2 specific things customers praise (kind=praise), "
@@ -171,7 +171,7 @@ def add_pitches(gaps: list[Gap], owner_url: str, owner_text: str, req: AnalyzeRe
 def _one_competitor(c: Competitor, req: AnalyzeRequest, owner: Future) -> tuple[int, list[Gap], list[Gap], bool]:
     """search -> read -> gaps -> pitches for one competitor.
     Returns (pages read, complaint gaps, praise, from_cache)."""
-    texts, cached = reviews_for(c, req.city)
+    texts, cached = reviews_for(c, req.city, req.state_name)
     found = find_gaps(req, texts, PER_COMPETITOR + 2)
     gaps = [g for g in found if g.kind == "complaint"][:PER_COMPETITOR]
     praise = [g for g in found if g.kind == "praise"][:2]

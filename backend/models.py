@@ -4,7 +4,7 @@ The API response shape here must match data/sample_run.json and frontend/src/typ
 """
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # ---------- Request ----------
@@ -16,12 +16,45 @@ class VoiceProfile(BaseModel):
     must_mention: list[str] = Field(default_factory=list)
 
 
+US_STATES = {
+    "AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California",
+    "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "District of Columbia",
+    "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois",
+    "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana",
+    "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota",
+    "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada",
+    "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York",
+    "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon",
+    "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
+    "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia",
+    "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming",
+}
+
+
 class AnalyzeRequest(BaseModel):
     website: str
     business_type: str
     neighborhood: str
     city: str = "Austin"
+    state: str = "TX"                 # USPS code; runs saved before this field existed were all Texas
     voice: VoiceProfile = Field(default_factory=VoiceProfile)
+
+    @field_validator("state")
+    @classmethod
+    def _known_state(cls, v: str) -> str:
+        code = v.strip().upper()
+        if code not in US_STATES:
+            raise ValueError(f"unknown US state code: {v!r}")
+        return code
+
+    @property
+    def state_name(self) -> str:
+        return US_STATES[self.state]
+
+    @property
+    def place(self) -> str:
+        """'Portland, Oregon': the city and state every search and prompt names."""
+        return f"{self.city}, {self.state_name}"
 
 
 # ---------- Claude outputs (what each prompt must return) ----------

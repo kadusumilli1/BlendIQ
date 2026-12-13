@@ -4,6 +4,7 @@ import type { AnalyzeResponse, CommunityEvent, EventsResponse } from "../types";
 import "./CommunityEvents.css";
 import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
+import { stateOf } from "../states";
 
 const STEPS: readonly Step[] = [
   { label: "Searching neighborhood events", at: 0 },
@@ -16,7 +17,7 @@ const CACHE_PREFIX = "blendiq:events:v1:";
 
 function cacheKey(run: AnalyzeResponse): string {
   const r = run.request;
-  return `${CACHE_PREFIX}${r.website}|${r.neighborhood}|${r.city}|${r.business_type}`;
+  return `${CACHE_PREFIX}${r.website}|${r.neighborhood}|${r.city}|${stateOf(r)}|${r.business_type}`;
 }
 
 function loadCached(key: string): EventsResponse | null {
@@ -136,7 +137,7 @@ export default function CommunityEvents({ run }: { run: AnalyzeResponse }) {
       <section className="card start">
         <h3>Upcoming events near {neighborhood}</h3>
         <p className="muted">
-          Events in {neighborhood}, {city} that a {business_type} could join, sponsor or pop up at.
+          Events in {neighborhood}, {city}, {stateOf(run.request)} that a {business_type} could join, sponsor or pop up at.
           Every quote links to its event page.
         </p>
         {error && (

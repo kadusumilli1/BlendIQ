@@ -5,9 +5,10 @@ import "./Compliance.css";
 import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 import { loadDonePermits, saveDonePermits } from "../storage";
+import { stateName, stateOf } from "../states";
 
 const STEPS: readonly Step[] = [
-  { label: "Searching City of Austin and Texas sites", at: 0 },
+  { label: "Searching official city, county and state sites", at: 0 },
   { label: "Reading the official pages", at: 3000 },
   { label: "Listing permits, verifying every quote", at: 8000 },
 ];
@@ -82,7 +83,7 @@ function SpecialRequest({ run, isSample }: { run: AnalyzeResponse; isSample: boo
       <h4>Planning something new?</h4>
       <p className="muted small">
         Ask about one thing you want to do, like outdoor tables, a sign, live music or a food truck.
-        BlendIQ checks official {run.request.city} and Texas pages for the permits it needs.
+        BlendIQ checks official {run.request.city} and {stateName(run.request)} government pages for the permits it needs.
       </p>
       <form className="special-form" onSubmit={ask}>
         <input
@@ -113,7 +114,8 @@ function SpecialRequest({ run, isSample }: { run: AnalyzeResponse; isSample: boo
 export default function Compliance({ run }: { run: AnalyzeResponse }) {
   const isSample = run.source === "sample";
   const { website, business_type, neighborhood, city } = run.request;
-  const key = JSON.stringify([website, business_type, neighborhood, city]);
+  const state = stateOf(run.request);
+  const key = JSON.stringify([website, business_type, neighborhood, city, state]);
   const [result, setResult] = useState<PermitsResponse | null>(() => (isSample ? null : found.get(key) ?? null));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -157,9 +159,9 @@ export default function Compliance({ run }: { run: AnalyzeResponse }) {
   if (!result) {
     return (
       <section className="card start">
-        <h3>Permits a {business_type} in {city} likely needs</h3>
+        <h3>Permits a {business_type} in {city}, {state} likely needs</h3>
         <p className="muted">
-          BlendIQ reads official City of {city} and State of Texas pages. Every permit quotes its page and links to it.
+          BlendIQ reads official city, county and {stateName(run.request)} government pages. Every permit quotes its page and links to it.
         </p>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="button" className="btn primary" onClick={search}>Find my permits</button>

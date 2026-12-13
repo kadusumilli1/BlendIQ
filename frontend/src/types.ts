@@ -10,6 +10,7 @@ export interface AnalyzeRequest {
   business_type: string;
   neighborhood: string;
   city: string;
+  state: string; // USPS code, e.g. "OR"
   voice: VoiceProfile;
 }
 export interface Competitor { name: string; url: string }

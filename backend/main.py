@@ -69,7 +69,7 @@ def analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     # The owner's site is read while competitors are found; only then are their sites read.
     with ThreadPoolExecutor(max_workers=1) as pool:
         owner = pool.submit(tavily_pipeline.extract_pages, [req.website])
-        competitors, c1 = tavily_pipeline.find_competitors(req.business_type, req.neighborhood, req.website, req.city)
+        competitors, c1 = tavily_pipeline.find_competitors(req.business_type, req.neighborhood, req.website, req.place)
         rival_pages, c2a = tavily_pipeline.extract_pages([c.url for c in competitors])
         owner_pages, c2b = owner.result()
     pages = {**rival_pages, **owner_pages}

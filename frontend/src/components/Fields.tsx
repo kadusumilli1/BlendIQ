@@ -1,5 +1,6 @@
 import { PRESETS } from "../presets";
 import { withPreset, type Draft } from "../draft";
+import { US_STATES } from "../states";
 
 interface Props { draft: Draft; onChange: (d: Draft) => void }
 
@@ -24,7 +25,14 @@ export function BusinessFields({ draft, onChange }: Props) {
         {isAddress
           ? <label>Street address<input required placeholder="1200 E 6th St" autoComplete="street-address" value={draft.neighborhood} onChange={set("neighborhood")} /></label>
           : <label>Neighborhood<input required placeholder="East Austin" value={draft.neighborhood} onChange={set("neighborhood")} /></label>}
-        <label>City<input required value={draft.city} onChange={set("city")} /></label>
+        <div className="city-state">
+          <label>City<input required value={draft.city} onChange={set("city")} /></label>
+          <label>State
+            <select value={draft.state} onChange={(e) => onChange({ ...draft, state: e.target.value })}>
+              {Object.entries(US_STATES).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+        </div>
       </div>
       <p className="hint place-hint">Competitors are searched near {isAddress ? "this address" : "this neighborhood"}.</p>
     </>

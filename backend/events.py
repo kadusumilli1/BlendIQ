@@ -125,8 +125,8 @@ def verify_events(drafts: list[CommunityEvent], pages: dict[str, str]) -> list[C
 
 def find_events(req: AnalyzeRequest) -> EventsResponse:
     """Search → extract → Claude EventList → verify. Summary like '6 events on 4 pages'."""
-    q1 = f"{req.neighborhood} {req.city} community events this month"
-    q2 = f"{req.city} farmers market festival {req.business_type} pop-up vendors"
+    q1 = f"{req.neighborhood} {req.place} community events this month"
+    q2 = f"{req.place} farmers market festival {req.business_type} pop-up vendors"
     with ThreadPoolExecutor(max_workers=2) as pool:
         f1 = pool.submit(_search, q1)
         f2 = pool.submit(_search, q2)
@@ -147,7 +147,7 @@ def find_events(req: AnalyzeRequest) -> EventsResponse:
 
     blocks = "\n\n".join(f"=== PAGE | {url} ===\n{text}" for url, text in pages.items())
     prompt = (
-        f"A local {req.business_type} in {req.neighborhood}, {req.city} wants upcoming community "
+        f"A local {req.business_type} in {req.neighborhood}, {req.place} wants upcoming community "
         "events it could join, sponsor, run a pop-up at, or partner with.\n"
         "From the extracted pages below, list concrete upcoming events (festivals, markets, "
         "neighborhood nights, pop-up calls, charity runs, etc.). Skip generic directory "

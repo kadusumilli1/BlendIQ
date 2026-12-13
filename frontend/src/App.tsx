@@ -4,6 +4,7 @@ import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
 import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
+import { stateOf } from "./states";
 import Sidebar from "./components/Sidebar";
 import AssistantOrb from "./components/AssistantOrb";
 import BusinessLogo from "./components/BusinessLogo";
@@ -101,8 +102,8 @@ export default function App() {
       case "intel": return <><ScoreBanner result={r} /><SharedLines run={r} /></>;
       case "competitors": return <CompetitorsPage result={r} />;
       case "customers": return <FindCustomers key={leadsKey(r)} run={r} />;
-      case "compliance": return <Compliance key={req.website + req.city} run={r} />;
-      case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city} run={r} />;
+      case "compliance": return <Compliance key={req.website + req.city + stateOf(req)} run={r} />;
+      case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city + stateOf(req)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
       case "calendar": return <CalendarPage result={r} />;
       case "settings":
@@ -131,7 +132,7 @@ export default function App() {
             <div>
             <p className="biz">{name || host(req.website)}</p>
             <p className="biz-sub">
-              {`${req.neighborhood}, ${req.city} · ${req.business_type}`}
+              {`${req.neighborhood}, ${req.city}, ${stateOf(req)} · ${req.business_type}`}
               {r.source === "sample" && <span className="pill quiet">sample data</span>}
             </p>
             </div>

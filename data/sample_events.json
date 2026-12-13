@@ -4,6 +4,7 @@
     "business_type": "coffee shop",
     "neighborhood": "East Austin",
     "city": "Austin",
+    "state": "TX",
     "voice": {
       "tone_words": [
         "warm",

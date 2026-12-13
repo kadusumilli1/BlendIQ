@@ -65,16 +65,29 @@ def test_duplicate_names_are_merged():
     assert len(permits.verify_permits([permit(), again], PAGES)) == 1
 
 
-def test_only_https_official_domains_are_allowed():
-    assert permits.on_allowed_domain(FOOD) and permits.on_allowed_domain("https://texas.gov/a")
-    for url in ("http://www.austintexas.gov/a", "https://notaustintexas.gov/a",
-                "https://austintexas.gov.evil.com/a", "https://evil.com/?u=texas.gov"):
+def test_only_https_government_domains_are_allowed():
+    for url in (FOOD, "https://texas.gov/a", "https://www.portland.gov/ppd", "https://sos.oregon.gov/x",
+                "https://www.ci.boulder.co.us/permits", "https://co.travis.tx.us/a"):
+        assert permits.on_allowed_domain(url), url
+    for url in ("http://www.austintexas.gov/a", "https://austintexas.gov.evil.com/a",
+                "https://evil.com/?u=texas.gov", "https://permits.us/a", "https://shop.example.us/a",
+                "https://evil.com/a.gov"):
         assert not permits.on_allowed_domain(url), url
+
+
+def test_searches_name_the_city_and_state(monkeypatch):
+    seen = []
+    monkeypatch.setattr(permits, "_cached", lambda kind, kw, fetch: (seen.append(kw) or {"results": []}, True))
+    req = AnalyzeRequest(website="https://x.example", business_type="bakery", neighborhood="Pearl", city="Portland", state="or")
+    permits.search_pages(req)
+    assert req.state == "OR" and req.place == "Portland, Oregon"
+    assert "Portland, Oregon" in seen[0]["query"] and "Oregon sales tax" in seen[1]["query"]
+    assert all(kw["include_domains"] == ["*.gov", "*.us"] for kw in seen)
 
 
 def test_search_takes_city_pages_plus_one_tax_page(monkeypatch):
     def fake_cached(kind, kw, fetch):
-        if "sales and use tax" in kw["query"]:
+        if "sales tax" in kw["query"]:
             urls = [TAX + "#skipnav", "https://comptroller.texas.gov/other"]
         else:
             urls = [FOOD, "https://yelp.com/x", "https://www.austintexas.gov/b", FOOD + "/",
