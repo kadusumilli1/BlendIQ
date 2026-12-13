@@ -25,7 +25,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     ],
   },
   { section: "Legal", items: [{ id: "compliance", label: "Compliance" }] },
-  { section: "Money", items: [{ id: "money", label: "Money", soon: true }] },
+  { section: "Money", items: [{ id: "money", label: "Money" }] },
   { section: "Your business", items: [{ id: "settings", label: "Business & voice" }] },
 ];
 

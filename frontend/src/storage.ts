@@ -1,5 +1,6 @@
 import type { AnalyzeResponse, ContentPlanResponse, FindCustomersResponse } from "./types";
 import { stateOf } from "./states";
+import type { Txn } from "./money";
 import { nextWeek } from "./components/WeekCalendar";
 
 // The onboarded business lives in this browser only.
@@ -9,6 +10,7 @@ const LEADS = "blendiq:leads";
 const PERMITS_DONE = "blendiq:permits-done";
 const PICTURE = "blendiq:picture";
 const PLAN = "blendiq:content-plan";
+const MONEY = "blendiq:money";
 
 export function loadWorkspace(): { run: AnalyzeResponse | null; name: string } {
   try {
@@ -35,6 +37,7 @@ export function clearWorkspace() {
   localStorage.removeItem(PERMITS_DONE);
   localStorage.removeItem(PICTURE);
   localStorage.removeItem(PLAN);
+  localStorage.removeItem(MONEY);
 }
 
 // Leads belong to one analysis: same business, place and competitors. Anything else is stale.
@@ -126,6 +129,32 @@ export function savePlan(key: string, plan: ContentPlanResponse) {
   } catch {
     // storage full or disabled: the plan still shows until reload
   }
+}
+
+// Bank lines the owner added, kept for one website like the picture. They never leave the browser.
+export interface SavedMoney { fileName: string; rows: Txn[]; skipped: number; percent: number }
+
+export function loadMoney(website: string): SavedMoney | null {
+  try {
+    const raw = localStorage.getItem(MONEY);
+    const saved = raw ? (JSON.parse(raw) as { website: string; money: SavedMoney }) : null;
+    return saved && saved.website === website ? saved.money : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveMoney(website: string, money: SavedMoney): boolean {
+  try {
+    localStorage.setItem(MONEY, JSON.stringify({ website, money }));
+    return true;
+  } catch {
+    return false; // storage full or disabled
+  }
+}
+
+export function clearMoney() {
+  localStorage.removeItem(MONEY);
 }
 
 export function downloadRun(run: AnalyzeResponse) {

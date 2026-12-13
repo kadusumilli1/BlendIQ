@@ -31,6 +31,7 @@ Keys: Anthropic key from [console.anthropic.com](https://console.anthropic.com) 
 |---|---|
 | Backend tests (no keys needed) | `.venv/bin/python -m pytest backend -q` |
 | Frontend build | `cd frontend && npm run build` |
+| Frontend tests (Node 24) | `cd frontend && npm test` |
 | Steps 1-2 from the CLI | `.venv/bin/python -m backend.tavily_pipeline --website https://shop.com --type "coffee shop" --neighborhood "East Austin"` |
 | Health check | `curl 127.0.0.1:8000/health` |
 

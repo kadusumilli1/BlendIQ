@@ -20,6 +20,7 @@ import Compliance from "./components/Compliance";
 import CommunityEvents from "./components/CommunityEvents";
 import { ComingSoon, CompetitorsPage } from "./components/Pages";
 import ContentCalendar from "./components/ContentCalendar";
+import Money from "./components/Money";
 
 function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
@@ -107,6 +108,7 @@ export default function App() {
       case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city + stateOf(req)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
       case "calendar": return <ContentCalendar key={planKey(r)} run={r} />;
+      case "money": return <Money key={req.website} website={req.website} />;
       case "settings":
         return (
           <InputForm

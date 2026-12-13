@@ -72,9 +72,11 @@ Same shape as Find Customers: parallel Tavily searches → one batch extract →
 
 ## Frontend
 
-- **Onboarding:** step 1 asks for the business (name, website, type, neighborhood, city). Step 2, voice, is optional (presets, tone, never-say, must-mention, sample). Then one live analysis runs, with a progress view for each step.
-- **Workspace:** the result is saved in `localStorage`. The dashboard shows a daily brief, stat cards, priorities from shared lines, a market radar and a week content plan. Other pages: Market Intelligence (score + side-by-side quotes), Competitors, Find Customers, Compliance, Community Events, Marketing Strategy (rewrites + badges + Copy), Content Calendar, Business & voice (edit, re-run, download the run as JSON).
-- **Theme:** Claude ivory/clay/serif as the base. Tavily blue marks web-sourced data, Claude clay marks generated content.
+- **First screen:** one website field and a pair of shared lines from the sample run, labelled as a sample. The next step asks for the business (name, type, address or neighborhood, city, state); the last, voice, is optional.
+- **Today (home):** three next actions (the most copied line, next week's first post, permits), then the score, the shared-line chips and this run's figures. The result is saved in `localStorage`.
+- **Menu:** Customers (Find Customers, Community Events, Competitors), Marketing (Market Intelligence, Marketing Strategy, Content Calendar), Legal (Compliance), Money, Business & voice.
+- **Money (`money.ts`, `Money.tsx`):** the owner adds a bank or card CSV. It is read, sorted by fixed rules and saved in the browser only; no route or model sees it. The page shows sales, business costs, a tax set-aside at the owner's percent, spending by type, federal estimated tax dates and a CSV for an accountant. It prepares only and files nothing.
+- **Design:** paint-chip cards in slate ink and Schibsted Grotesk, light and dark.
 
 ## Reliability
 
@@ -84,7 +86,7 @@ Same shape as Find Customers: parallel Tavily searches → one batch extract →
 
 ## Testing
 
-`pytest backend` (48 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run and sample-leads contracts, gap verification (invented quotes, unknown links, unseen dates), and the 503 with no keys. `npm run build` type-checks the frontend.
+`pytest backend` (48 tests, no keys needed) covers normalization, sentence splitting, quote verification (rejecting invented quotes and unknown URLs), score math, whole-word badges, the sample-run and sample-leads contracts, gap verification (invented quotes, unknown links, unseen dates), and the 503 with no keys. `npm run build` type-checks the frontend. `npm test` (in `frontend/`) covers the Money page's CSV reading, sorting rules, totals, tax dates and the accountant file.
 
 ## Roadmap
 
