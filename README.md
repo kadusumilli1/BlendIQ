@@ -38,6 +38,8 @@ Optional `.env` setting: `BLENDIQ_DAILY_BUDGET_USD` (default `2.00`). At the cap
 
 Each task has its own model in `backend/model_routes.py` (Haiku or Sonnet; Opus only when a cheaper answer fails). See today's spend with `.venv/bin/python -m backend.usage`. `BLENDIQ_MODEL` is no longer read.
 
+After changing a route, `.venv/bin/python -m backend.check_routes` compares it with Opus on the sample shops. It uses your API key and stops near $0.60.
+
 ## Team split
 
 | Person | Owns | Branch |

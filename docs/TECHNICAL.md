@@ -34,7 +34,7 @@ React + Vite (:5173) ──/api proxy──▶ FastAPI (:8000)  backend/main.py
 
 **Score** = `round(100 × owner sentences with ≥1 verified match ÷ owner sentences)`. Owner sentences are the site text with markdown stripped, split on `.!?` and newlines, with ≥4 words and duplicates removed.
 
-**Cost per live run:** 1 Tavily search + 1 extract + 3 Claude calls (≈ $0.10-0.40 on Opus). Reruns hit `cache/` and cost only the Claude calls.
+**Cost per live run:** 1 Tavily search + 1 extract, then one Claude call to pick competitors, one per competitor to compare, and one per two shared lines to rewrite, on Haiku and Sonnet. On the small sample shops, five comparisons and two rewrite calls cost about $0.01 (2026-12-13); real pages are longer and cost more. Reruns hit `cache/`. Any route answers `429` at the daily budget and `502` if the AI answer is refused or unreadable.
 
 ## API contract
 
