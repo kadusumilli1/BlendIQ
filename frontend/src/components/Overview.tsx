@@ -1,4 +1,4 @@
-import type React from "react";
+import { useState, type CSSProperties } from "react";
 import type { AnalyzeResponse } from "../types";
 import type { Page } from "../nav";
 import WeekCalendar from "./WeekCalendar";
@@ -26,23 +26,67 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
 
   const plan = result.source === "sample" ? sampleContent : loadPlan(planKey(result));
   const counts = sharedCounts(result);
+  const top = [...shared].sort((a, b) => b.matches.length - a.matches.length)[0];
+  const post = plan?.posts[0];
+  const [copied, setCopied] = useState(false);
+
+  async function copyPost(text: string) {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
   const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
   return (
     <>
+      <h1 className="page-title">Three things to do next</h1>
+      <section className="card today" aria-label="Three things to do next">
+        <ul>
+          <li>
+            <span className="today-chip" style={{ "--c": top ? chipFor(result, top.matches[0]?.url ?? "") : OWNER_CHIP } as CSSProperties} aria-hidden="true" />
+            <div>
+              <h2>{top ? "Replace your most copied line" : "Your lines are your own"}</h2>
+              <p>{top ? `“${clip(top.owner_line, 70)}” Also said by ${top.matches[0]?.competitor.replace(/\.$/, "")}.` : "No competitor says what your site says. Check again after you change it."}</p>
+            </div>
+            <button type="button" className="btn primary" onClick={() => onNavigate(!top ? "settings" : rewrites.length ? "strategy" : "intel")}>
+              {!top ? "Check again" : rewrites.length ? "See the rewrite" : "See the line"}
+            </button>
+          </li>
+          <li>
+            <span className="today-chip" style={{ "--c": OWNER_CHIP } as CSSProperties} aria-hidden="true" />
+            <div>
+              <h2>{post ? `Post next week's first story: ${post.angle}` : "Write next week's posts"}</h2>
+              <p>{post ? "Built from a fact on your site." : "One a day, each built on a fact from your site."}</p>
+            </div>
+            {post
+              ? <button type="button" className="btn ghost" onClick={() => copyPost(post.text)}>{copied ? "Copied" : "Copy post"}</button>
+              : <button type="button" className="btn ghost" onClick={() => onNavigate("calendar")}>Write posts</button>}
+          </li>
+          <li>
+            <span className="today-chip" style={{ "--c": "var(--border)" } as CSSProperties} aria-hidden="true" />
+            <div>
+              <h2>Check your permits</h2>
+              <p>For a {request.business_type} in {request.city}, {stateOf(request)}. Official pages only.</p>
+            </div>
+            <button type="button" className="btn ghost" onClick={() => onNavigate("compliance")}>Open list</button>
+          </li>
+        </ul>
+      </section>
+
       <header className="ov-head">
         <div className="ov-head-main">
-        <h1>
+        <h2>
           {score >= 25
             ? `${score}% of your website says what the shops near you say.`
             : `Only ${score}% of your website matches nearby competitors.`}
-        </h1>
+        </h2>
         <p>
-          We compared your site with {competitors.length} shops nearby. {shared.length} of your {owner_sentence_count} sentences match one of them word for word.
+          We compared your site with {competitors.length} shops nearby. {shared.length} of your {owner_sentence_count} sentences say the same thing as one of theirs.
           {rewrites.length > 0 && ` ${rewrites.length} rewrites are ready, each built from a fact on your own site.`}
         </p>
         {rewrites.length > 0 && (
-          <button type="button" className="btn primary" onClick={() => onNavigate("strategy")}>See the rewrites</button>
+          <button type="button" className="btn ghost" onClick={() => onNavigate("strategy")}>See all rewrites</button>
         )}
         </div>
         <section className="chips" aria-label="Shared lines by shop">
