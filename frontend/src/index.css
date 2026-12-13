@@ -370,7 +370,10 @@ label.choice input { accent-color: var(--accent); margin: 0; }
 .tasks label .swatch { margin-top: 5px; }
 .comp-list li { justify-content: flex-start; }
 .comp-list li .count { margin-left: auto; }
-.comp-swatch { width: 36px; height: 36px; border-radius: 4px; flex: none; }
+/* A competitor's own logo, framed in the colour that marks them in the charts. White behind it: logos are drawn for white. */
+.comp-logo { display: flex; flex: none; }
+.comp-logo .biz-logo { width: 40px; height: 40px; border: 2px solid var(--chip); background: #fff; padding: 3px; }
+.comp-logo .biz-logo-initial { background: var(--chip); color: #fff; padding: 0; }
 .pair { align-items: start; }
 @media (max-width: 1040px) { .ov-head { grid-template-columns: minmax(0, 1fr); } }
 

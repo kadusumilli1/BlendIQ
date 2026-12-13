@@ -2,6 +2,7 @@ import type { AnalyzeResponse } from "../types";
 import { nextWeek, schedule } from "./WeekCalendar";
 
 import { chipFor, sharedCounts } from "../chips";
+import BusinessLogo from "./BusinessLogo";
 
 export function CompetitorsPage({ result }: { result: AnalyzeResponse }) {
   const counts = sharedCounts(result);
@@ -15,7 +16,9 @@ export function CompetitorsPage({ result }: { result: AnalyzeResponse }) {
       <ul className="comp-list">
         {result.competitors.map((c) => (
           <li key={c.url}>
-            <span className="comp-swatch" style={{ background: chipFor(result, c.url) }} aria-hidden="true" />
+            <span className="comp-logo" style={{ "--chip": chipFor(result, c.url) } as React.CSSProperties}>
+              <BusinessLogo website={c.url} name={c.name} />
+            </span>
             <div>
               <a href={c.url} target="_blank" rel="noreferrer" className="comp-name">{c.name}</a>
               <span className="muted comp-url">{c.url.replace(/^https?:\/\//, "")}</span>
