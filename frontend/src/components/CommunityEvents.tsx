@@ -5,6 +5,7 @@ import "./CommunityEvents.css";
 import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 import { stateOf } from "../states";
+import { quoteLink } from "../quoteLink";
 
 const STEPS: readonly Step[] = [
   { label: "Searching neighborhood events", at: 0 },
@@ -65,7 +66,7 @@ function EventItem({
       )}
       <blockquote>
         “{e.quote}”
-        <a href={e.source_url} target="_blank" rel="noreferrer">
+        <a href={quoteLink(e.source_url, e.quote)} target="_blank" rel="noreferrer">
           Source ↗
         </a>
       </blockquote>

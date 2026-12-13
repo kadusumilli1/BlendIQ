@@ -6,6 +6,7 @@ import { StepProgress, type Step } from "./AnalyzeProgress";
 import { ExampleBlock, useExample } from "./Example";
 import { loadDonePermits, saveDonePermits } from "../storage";
 import { stateName, stateOf } from "../states";
+import { quoteLink } from "../quoteLink";
 
 const STEPS: readonly Step[] = [
   { label: "Searching official city, county and state sites", at: 0 },
@@ -43,7 +44,7 @@ function PermitItem({ permit, onMark, onUndo }: { permit: Permit; onMark?: () =>
       {permit.why && <p className="permit-why">{permit.why}</p>}
       <blockquote>
         “{permit.quote}”
-        <a href={permit.source_url} target="_blank" rel="noreferrer">{host(permit.source_url)} ↗</a>
+        <a href={quoteLink(permit.source_url, permit.quote)} target="_blank" rel="noreferrer">{host(permit.source_url)} ↗</a>
       </blockquote>
       <div className="permit-actions">
         {onMark && <button type="button" className="btn ghost sm" onClick={onMark}>I already have this</button>}

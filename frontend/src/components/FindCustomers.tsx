@@ -5,6 +5,7 @@ import { findCustomers, loadSampleLeads } from "../api";
 import { leadsKey, loadLeads, saveLeads } from "../storage";
 import type { AnalyzeResponse, FindCustomersResponse, Gap } from "../types";
 import { ExampleBlock, useExample } from "./Example";
+import { quoteLink } from "../quoteLink";
 
 const STEPS: readonly Step[] = [
   { label: "Finding review pages for you and your competitors", at: 0 },
@@ -25,7 +26,7 @@ function GapItem({ gap, chip, copied, onCopy }: { gap: Gap; chip: string; copied
       <h4>{gap.want}</h4>
       <blockquote>
         “{gap.quote}”
-        <a href={gap.review_url} target="_blank" rel="noreferrer"><span className="swatch" style={{ background: chip }} aria-hidden="true" /> {where} ↗</a>
+        <a href={quoteLink(gap.review_url, gap.quote)} target="_blank" rel="noreferrer"><span className="swatch" style={{ background: chip }} aria-hidden="true" /> {where} ↗</a>
       </blockquote>
       {gap.pitch ? (
         <div className="gap-pitch">
@@ -53,7 +54,7 @@ function ReviewQuote({ gap }: { gap: Gap }) {
       <h4>{gap.want}</h4>
       <blockquote>
         “{gap.quote}”
-        <a href={gap.review_url} target="_blank" rel="noreferrer">
+        <a href={quoteLink(gap.review_url, gap.quote)} target="_blank" rel="noreferrer">
           {[gap.competitor, gap.site, gap.date].filter(Boolean).join(" · ")} ↗
         </a>
       </blockquote>
