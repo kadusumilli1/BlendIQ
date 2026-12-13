@@ -1,4 +1,5 @@
 import type { AnalyzeResponse, FindCustomersResponse } from "./types";
+import { stateOf } from "./states";
 
 // The onboarded business lives in this browser only.
 const RUN = "blendiq:run";
@@ -34,7 +35,7 @@ export function clearWorkspace() {
 // Leads belong to one analysis: same business, place and competitors. Anything else is stale.
 export function leadsKey(run: AnalyzeResponse): string {
   const r = run.request;
-  return JSON.stringify([r.website, r.business_type, r.neighborhood, r.city, run.competitors.map((c) => c.url)]);
+  return JSON.stringify([r.website, r.business_type, r.neighborhood, r.city, stateOf(r), run.competitors.map((c) => c.url)]);
 }
 
 export function loadLeads(key: string): FindCustomersResponse | null {

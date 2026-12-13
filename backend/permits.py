@@ -11,12 +11,11 @@ from urllib.parse import urldefrag, urlparse
 from backend.analyzer import normalize, quote_in, strip_markdown
 from backend.leads import MARKUP
 from backend.llm import ask_json
-from backend.models import US_STATES, AnalyzeRequest, Permit, PermitList, PermitsResponse
+from backend.models import AnalyzeRequest, Permit, PermitList, PermitsResponse
 from backend.tavily_pipeline import THIN_CHARS, _cached, _tavily
 
 # Only US government bodies can register .gov. Anyone can register example.us, but names under a
 # state code (ci.<city>.<st>.us, co.<county>.<st>.us) are the locality namespace for governments.
-OFFICIAL_SUFFIXES = (".gov",) + tuple(f".{st.lower()}.us" for st in US_STATES)
 SEARCH_DOMAINS = ["*.gov", "*.us"]
 MAX_PAGES = 4
 PAGE_CHARS = 30_000     # per page sent to Claude
@@ -25,10 +24,11 @@ MAX_PERMITS = 15        # the city food page alone lists about six
 MAX_QUESTION = 200      # chars of a special request sent to search and Claude
 
 
-def on_allowed_domain(url: str) -> bool:
+def on_allowed_domain(url: str, state: str = "TX") -> bool:
+    """https, and .gov anywhere or .us under the business's own state code."""
     u = urlparse(url)
     host = (u.hostname or "").lower()
-    return u.scheme == "https" and host.endswith(OFFICIAL_SUFFIXES)
+    return u.scheme == "https" and host.endswith((".gov", f".{state.lower()}.us"))
 
 
 def drop_unsourced(permits: list[Permit], extracted_urls: list[str]) -> list[Permit]:
@@ -78,7 +78,7 @@ def search_pages(req: AnalyzeRequest, question: str = "") -> tuple[list[str], bo
     with ThreadPoolExecutor(max_workers=len(queries)) as pool:
         results = list(pool.map(run, queries))
     city, tax = (
-        [urldefrag(r["url"]).url for r in raw.get("results", []) if on_allowed_domain(r["url"])]
+        [urldefrag(r["url"]).url for r in raw.get("results", []) if on_allowed_domain(r["url"], req.state)]
         for raw, _ in results
     )
     ranked = city[:MAX_PAGES - 1] + tax[:1] + city[MAX_PAGES - 1:] + tax[1:]

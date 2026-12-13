@@ -67,8 +67,10 @@ def test_duplicate_names_are_merged():
 
 def test_only_https_government_domains_are_allowed():
     for url in (FOOD, "https://texas.gov/a", "https://www.portland.gov/ppd", "https://sos.oregon.gov/x",
-                "https://www.ci.boulder.co.us/permits", "https://co.travis.tx.us/a"):
+                "https://co.travis.tx.us/a"):
         assert permits.on_allowed_domain(url), url
+    assert permits.on_allowed_domain("https://www.ci.boulder.co.us/permits", "CO")
+    assert not permits.on_allowed_domain("https://www.ci.boulder.co.us/permits", "OR")   # another state's locality
     for url in ("http://www.austintexas.gov/a", "https://austintexas.gov.evil.com/a",
                 "https://evil.com/?u=texas.gov", "https://permits.us/a", "https://shop.example.us/a",
                 "https://evil.com/a.gov"):
