@@ -52,6 +52,7 @@ export default function Money({ website }: { website: string }) {
     try {
       if (file.size > MAX_BYTES) throw new Error("That file is over 2 MB. Export a shorter period, such as one quarter.");
       const { rows, skipped } = readStatement(await file.text());
+      if (money && !window.confirm("Replace the current statement? Types you chose by hand will be lost.")) return;
       setOnlyUnsorted(false);
       keep({ fileName: file.name, rows, skipped, percent: money?.percent ?? 25 });
     } catch (err) {

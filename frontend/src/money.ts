@@ -11,7 +11,8 @@ export interface Txn { date: string; description: string; amount: number; type: 
 
 const MAX_ROWS = 5000;
 
-// First match wins. Money out only; money in is sales unless it is clearly the owner's own money.
+// First match wins. These sort money out. Money in is sales unless it is clearly the owner's own money,
+// except the first rule, which holds in both directions.
 const RULES: [Type, RegExp][] = [
   ["Unsorted", /zelle|venmo/i], // can pay a supplier or a friend: the owner decides
   ["Not counted", /\btransfer\b|\bxfer\b|owner'?s? (draw|contribution)|credit ?card (payment|pmt|autopay)|(payment|autopay).{0,15}thank you|\bloan\b/i],
@@ -28,10 +29,12 @@ const RULES: [Type, RegExp][] = [
   ["Meals", /doordash|grubhub|uber ?eats|restaurant|starbucks|mcdonald/i],
   ["Repairs", /repair|plumb|\bhvac\b|electrician|maintenance/i],
 ];
-const NOT_MINE = RULES[1][1];
+const [, PERSON_TO_PERSON] = RULES[0];
+const [, NOT_MINE] = RULES[1];
 const PAYOUTS = /square|stripe|toast|clover|shopify|paypal/i; // card sales often arrive as a "transfer"
 
 export function categorize(description: string, amount: number): Type {
+  if (PERSON_TO_PERSON.test(description)) return "Unsorted"; // both directions
   if (amount > 0) {
     if (/\bloan\b/i.test(description)) return "Not counted";
     if (PAYOUTS.test(description)) return "Sales and income";
@@ -50,7 +53,7 @@ function parseCsv(text: string): string[][] {
       if (c !== '"') cell += c;
       else if (s[i + 1] === '"') { cell += '"'; i++; }
       else quoted = false;
-    } else if (c === '"') quoted = true;
+    } else if (c === '"' && !cell.trim()) quoted = true; // mid-cell it is an inch mark, not a quote
     else if (c === ",") { row.push(cell); cell = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && s[i + 1] === "\n") i++;
@@ -73,7 +76,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 function parseDate(s: string): string | null {
   const ymd = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
-  const mdy = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s);
+  const mdy = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?:[\sT].*)?$/.exec(s);
   if (!ymd && !mdy) return null;
   const [y, m, d] = ymd ? [+ymd[1], +ymd[2], +ymd[3]] : [+mdy![3] + (mdy![3].length === 2 ? 2000 : 0), +mdy![1], +mdy![2]];
   const date = new Date(y, m - 1, d, 12);
@@ -94,10 +97,14 @@ export function readStatement(text: string): { rows: Txn[]; skipped: number } {
     const head = lines[h];
     const date = column(head, /trans.*date/i, /date/i);
     const what = column(head, /desc/i, /payee|merchant/i, /memo/i, /name/i);
-    const amount = column(head, /amount/i);
-    const debit = column(head, /debit|withdrawal|money out|paid out/i);
-    const credit = column(head, /^credit|deposit|money in|paid in/i);
-    if (date < 0 || what < 0 || (amount < 0 && (debit < 0 || credit < 0))) continue;
+    // A money column, not one that only names the card, date or direction of a line.
+    const money = (w: RegExp) => head.findIndex((h) => w.test(h) && !/balance|date|type|indicator|card|number/i.test(h));
+    const debit = money(/debit|withdrawal|money out|paid out/i);
+    const credit = money(/\bcredit\b|deposit|money in|paid in/i);
+    // Two different columns win over "amount", so "Debit Amount" is not read as a signed total.
+    const pair = debit >= 0 && credit >= 0 && debit !== credit;
+    const amount = pair ? -1 : column(head, /amount/i);
+    if (date < 0 || what < 0 || (amount < 0 && !pair)) continue;
 
     const body = lines.slice(h + 1);
     if (body.length > MAX_ROWS) throw new Error(`That file has more than ${MAX_ROWS} lines. Export a shorter period, such as one quarter.`);
@@ -107,7 +114,8 @@ export function readStatement(text: string): { rows: Txn[]; skipped: number } {
       let value = amount >= 0 ? parseAmount(line[amount] ?? "") : null;
       if (amount < 0) {
         const out = parseAmount(line[debit] ?? ""), into = parseAmount(line[credit] ?? "");
-        if (out !== null || into !== null) value = (into ?? 0) - Math.abs(out ?? 0);
+        // Some banks sign these columns. The column already says which way the money went.
+        if (out !== null || into !== null) value = Math.abs(into ?? 0) - Math.abs(out ?? 0);
       }
       if (!when || value === null) continue;
       const description = line[what] ?? "";

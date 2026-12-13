@@ -28,12 +28,16 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
   const counts = sharedCounts(result);
   const top = [...shared].sort((a, b) => b.matches.length - a.matches.length)[0];
   const post = plan?.posts[0];
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
 
   async function copyPost(text: string) {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("Copied");
+    } catch {
+      setCopied("Could not copy"); // permission denied, or the page is not on https
+    }
+    setTimeout(() => setCopied(""), 1500);
   }
 
   const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
@@ -60,7 +64,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
               <p>{post ? "Built from a fact on your site." : "One a day, each built on a fact from your site."}</p>
             </div>
             {post
-              ? <button type="button" className="btn ghost" onClick={() => copyPost(post.text)}>{copied ? "Copied" : "Copy post"}</button>
+              ? <button type="button" className="btn ghost" onClick={() => copyPost(post.text)}>{copied || "Copy post"}</button>
               : <button type="button" className="btn ghost" onClick={() => onNavigate("calendar")}>Write posts</button>}
           </li>
           <li>

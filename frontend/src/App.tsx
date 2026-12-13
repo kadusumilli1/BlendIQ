@@ -3,7 +3,7 @@ import { analyze, loadSavedRun } from "./api";
 import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
-import { clearWorkspace, leadsKey, loadWorkspace, planKey, saveWorkspace } from "./storage";
+import { clearWorkspace, hasMoney, leadsKey, loadWorkspace, planKey, saveWorkspace } from "./storage";
 import { stateOf, whereLine } from "./states";
 import Sidebar from "./components/Sidebar";
 import AssistantOrb from "./components/AssistantOrb";
@@ -60,6 +60,7 @@ export default function App() {
   const runSample = () => run(loadSavedRun, "");
 
   function reset() {
+    if (hasMoney() && !window.confirm("Starting over also deletes the bank data saved in this browser. Start over?")) return;
     clearWorkspace();
     setResult(null);
     setName("");

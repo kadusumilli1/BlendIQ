@@ -30,6 +30,14 @@ export function saveWorkspace(run: AnalyzeResponse, name: string) {
   }
 }
 
+export function hasMoney(): boolean {
+  try {
+    return localStorage.getItem(MONEY) !== null;
+  } catch {
+    return false; // storage disabled: nothing is saved
+  }
+}
+
 export function clearWorkspace() {
   localStorage.removeItem(RUN);
   localStorage.removeItem(NAME);

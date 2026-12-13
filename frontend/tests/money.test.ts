@@ -84,3 +84,39 @@ test("the accountant file quotes text and disarms spreadsheet formulas", () => {
   const csv = exportCsv([{ date: "2026-01-01", description: '=HYPERLINK("x")', amount: -5, type: "Unsorted" }]);
   assert.equal(csv, 'Date,Description,Amount,Type\r\n2026-01-01,"\'=HYPERLINK(""x"")",-5.00,"Unsorted"\r\n');
 });
+
+test("separate debit and credit amount columns are read as a pair", () => {
+  for (const [out, into] of [["Debit Amount", "Credit Amount"], ["Amount Debit", "Amount Credit"], ["Withdrawal Amount", "Deposit Amount"]]) {
+    const { rows, skipped } = readStatement(`Date,Description,${out},${into}\n1/5/26,SQUARE DEPOSIT,,1200.00\n1/6/26,GUSTO PAYROLL,500.00,\n`);
+    assert.equal(skipped, 0);
+    assert.deepEqual(rows.map((r) => [r.amount, r.type]), [[1200, "Sales and income"], [-500, "Payroll"]]);
+  }
+});
+
+test("a single amount column wins over columns that only mention debit or credit", () => {
+  const { rows } = readStatement("Date,Description,Amount,Credit/Debit,Debit Card No\n1/5/26,Sysco,-25,Debit,1234\n");
+  assert.equal(rows[0].amount, -25);
+  assert.equal(readStatement("Date,Description,Debit/Credit Amount\n1/5/26,Sysco,-25\n").rows[0].amount, -25);
+});
+
+test("a negative number in the credit column is still money coming back", () => {
+  const { rows } = readStatement("Status,Date,Description,Debit,Credit\nCleared,1/10/26,SYSCO FOOD SERVICE,250.00,\nCleared,1/16/26,SYSCO REFUND,,-30.00\n");
+  assert.deepEqual(rows.map((r) => r.amount), [-250, 30]);
+});
+
+test("Zelle and Venmo are left to the owner in both directions", () => {
+  assert.equal(categorize("Zelle payment from Mom", 500), "Unsorted");
+  assert.equal(categorize("Zelle transfer from customer", 500), "Unsorted");
+  assert.equal(categorize("VENMO 0042", -20), "Unsorted");
+});
+
+test("an inch mark in a description does not swallow the rest of the file", () => {
+  const { rows } = readStatement('Date,Description,Amount\n1/5/26,12" PIZZA PAN,-25.00\n1/6/26, "SYSCO, AUSTIN",-500.00\n');
+  assert.deepEqual(rows.map((r) => r.description), ['12" PIZZA PAN', "SYSCO, AUSTIN"]);
+});
+
+test("a time after a US date is accepted", () => {
+  const { rows, skipped } = readStatement("Date,Description,Amount\n01/05/2026 14:30:00,SQUARE DEPOSIT,1000.00\n");
+  assert.equal(skipped, 0);
+  assert.equal(rows[0].date, "2026-01-05");
+});
