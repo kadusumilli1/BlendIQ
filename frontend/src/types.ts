@@ -87,3 +87,21 @@ export interface EventsResponse {
   summary: string;
   source: "live" | "cache" | "sample";
 }
+
+// ---------- Content Calendar: next week's social posts ----------
+
+export interface Post {
+  day: number;          // 0 = Monday … 6 = Sunday
+  angle: string;
+  text: string;
+  fact: string;         // sentence copied exactly from the owner's site
+  source_url: string;
+  badges: { no_never_say: boolean; uses_must_mention: boolean };
+}
+
+export interface ContentPlanResponse {
+  request: AnalyzeRequest;
+  posts: Post[];
+  summary: string;
+  source: "live" | "cache" | "sample";
+}

@@ -223,3 +223,33 @@ class EventsResponse(BaseModel):
     pages_read: int
     summary: str
     source: Literal["live", "cache", "sample"] = "live"
+
+
+# ---------- Content Calendar: next week's social posts ----------
+
+class ContentPlanRequest(BaseModel):
+    request: AnalyzeRequest
+    avoid: list[str] = Field(default_factory=list)  # owner lines competitors also say; first 40 used
+
+
+class PostDraft(BaseModel):  # Claude output
+    day: int = Field(ge=0, le=6, description="0 = Monday … 6 = Sunday")
+    angle: str                        # short label, e.g. "Your first class"
+    text: str                         # the post, ready to publish
+    fact: str                         # one sentence copied exactly from the owner's site
+
+
+class PostList(BaseModel):  # Claude output
+    posts: list[PostDraft]
+
+
+class Post(PostDraft):
+    source_url: str                   # the owner page the fact is on
+    badges: Badges
+
+
+class ContentPlanResponse(BaseModel):
+    request: AnalyzeRequest
+    posts: list[Post]                 # at most one per day, sorted by day
+    summary: str                      # e.g. "7 posts, each built on a fact from your site"
+    source: Literal["live", "cache", "sample"] = "live"

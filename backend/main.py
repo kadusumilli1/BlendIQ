@@ -11,9 +11,9 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend import analyzer, events, leads, permits, site_logo, tavily_pipeline
+from backend import analyzer, content, events, leads, permits, site_logo, tavily_pipeline
 from backend.models import (
-    AnalyzeRequest, AnalyzeResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
+    AnalyzeRequest, AnalyzeResponse, ContentPlanRequest, ContentPlanResponse, EventsResponse, FindCustomersRequest, FindCustomersResponse,
     PermitQuestion,
     PermitsResponse,
 )
@@ -23,6 +23,7 @@ SAMPLE_RUN = ROOT / "data" / "sample_run.json"
 SAMPLE_LEADS = ROOT / "data" / "sample_leads.json"
 SAMPLE_PERMITS = ROOT / "data" / "sample_permits.json"
 SAMPLE_EVENTS = ROOT / "data" / "sample_events.json"
+SAMPLE_CONTENT = ROOT / "data" / "sample_content.json"
 
 
 def _require_keys() -> None:
@@ -135,3 +136,18 @@ def sample_events() -> EventsResponse:
 def find_events(req: AnalyzeRequest) -> EventsResponse:
     _require_keys()
     return events.find_events(req)
+
+
+@app.get("/api/sample-content-plan", response_model=ContentPlanResponse)
+def sample_content_plan() -> ContentPlanResponse:
+    return ContentPlanResponse.model_validate(json.loads(SAMPLE_CONTENT.read_text()))
+
+
+@app.post("/api/content-plan", response_model=ContentPlanResponse)
+def content_plan(body: ContentPlanRequest) -> ContentPlanResponse:
+    """Next week's posts, one a day, each built on a sentence from the owner's own site."""
+    _require_keys()
+    try:
+        return content.plan_week(body)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e

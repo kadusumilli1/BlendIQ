@@ -1,10 +1,11 @@
 import type {
-  AnalyzeRequest, AnalyzeResponse, Competitor, EventsResponse, FindCustomersResponse, PermitsResponse,
+  AnalyzeRequest, AnalyzeResponse, Competitor, ContentPlanResponse, EventsResponse, FindCustomersResponse, PermitsResponse,
 } from "./types";
 import bundledSample from "../../data/sample_run.json";
 import bundledLeads from "../../data/sample_leads.json";
 import bundledPermits from "../../data/sample_permits.json";
 import bundledEvents from "../../data/sample_events.json";
+import bundledContent from "../../data/sample_content.json";
 
 export async function analyze(req: AnalyzeRequest): Promise<AnalyzeResponse> {
   const res = await fetch("/api/analyze", {
@@ -87,3 +88,6 @@ export const askPermits = (request: AnalyzeRequest, question: string) =>
 export const loadSamplePermits = () => sampleOr<PermitsResponse>("/api/sample-permits", bundledPermits);
 export const findEvents = (req: AnalyzeRequest) => postJson<EventsResponse>("/api/events", req);
 export const loadSampleEvents = () => sampleOr<EventsResponse>("/api/sample-events", bundledEvents);
+export const planContent = (request: AnalyzeRequest, avoid: string[]) =>
+  postJson<ContentPlanResponse>("/api/content-plan", { request, avoid });
+export const sampleContent = bundledContent as ContentPlanResponse;

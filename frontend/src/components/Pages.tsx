@@ -1,6 +1,4 @@
 import type { AnalyzeResponse } from "../types";
-import { nextWeek, schedule } from "./WeekCalendar";
-
 import { chipFor, sharedCounts } from "../chips";
 import BusinessLogo from "./BusinessLogo";
 
@@ -24,27 +22,6 @@ export function CompetitorsPage({ result }: { result: AnalyzeResponse }) {
               <span className="muted comp-url">{c.url.replace(/^https?:\/\//, "")}</span>
             </div>
             <span className="count">{counts.get(c.url) ?? 0} shared</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function CalendarPage({ result }: { result: AnalyzeResponse }) {
-  const week = nextWeek();
-  const plan = schedule(result.rewrites);
-  return (
-    <section className="card">
-      <div className="card-head">
-        <h3>Next week</h3>
-        <span className="pill">Example plan from your rewrites</span>
-      </div>
-      <ul className="agenda">
-        {week.map((d, i) => (
-          <li key={d.toISOString()} className={plan[i] ? "" : "empty"}>
-            <span className="agenda-date">{d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
-            <span>{plan[i]?.after ?? "Nothing planned"}</span>
           </li>
         ))}
       </ul>

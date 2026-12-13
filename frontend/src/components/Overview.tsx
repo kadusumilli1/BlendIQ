@@ -4,6 +4,8 @@ import type { Page } from "../nav";
 import WeekCalendar from "./WeekCalendar";
 import { OWNER_CHIP, chipFor, sharedCounts } from "../chips";
 import { stateOf } from "../states";
+import { sampleContent } from "../api";
+import { loadPlan, planKey } from "../storage";
 
 interface Props {
   result: AnalyzeResponse;
@@ -22,6 +24,7 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
     sub: `Shared with ${s.matches[0]?.competitor ?? "a competitor"}${s.matches.length > 1 ? ` +${s.matches.length - 1}` : ""}`,
   }));
 
+  const plan = result.source === "sample" ? sampleContent : loadPlan(planKey(result));
   const counts = sharedCounts(result);
   const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
@@ -88,10 +91,12 @@ export default function Overview({ result, done, onToggle, onNavigate }: Props) 
           <section className="card">
             <div className="card-head">
               <h3>Next week</h3>
-              <span className="pill">Example plan</span>
+              <span className="pill">{plan ? `${plan.posts.length} posts written` : "No posts yet"}</span>
             </div>
-            <WeekCalendar rewrites={rewrites} />
-            <button type="button" className="btn ghost sm" onClick={() => onNavigate("calendar")}>Open calendar</button>
+            <WeekCalendar posts={plan?.posts ?? []} />
+            <button type="button" className="btn ghost sm" onClick={() => onNavigate("calendar")}>
+              {plan ? "Open calendar" : "Write next week's posts"}
+            </button>
           </section>
         </div>
 

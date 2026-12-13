@@ -3,7 +3,7 @@ import { analyze, loadSavedRun } from "./api";
 import type { AnalyzeResponse } from "./types";
 import { LABEL, type Page } from "./nav";
 import { emptyDraft, fromRequest, toRequest, type Draft } from "./draft";
-import { clearWorkspace, leadsKey, loadWorkspace, saveWorkspace } from "./storage";
+import { clearWorkspace, leadsKey, loadWorkspace, planKey, saveWorkspace } from "./storage";
 import { stateOf, whereLine } from "./states";
 import Sidebar from "./components/Sidebar";
 import AssistantOrb from "./components/AssistantOrb";
@@ -18,7 +18,8 @@ import Rewrites from "./components/Rewrites";
 import FindCustomers from "./components/FindCustomers";
 import Compliance from "./components/Compliance";
 import CommunityEvents from "./components/CommunityEvents";
-import { CalendarPage, ComingSoon, CompetitorsPage } from "./components/Pages";
+import { ComingSoon, CompetitorsPage } from "./components/Pages";
+import ContentCalendar from "./components/ContentCalendar";
 
 function host(url: string) {
   try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
@@ -105,7 +106,7 @@ export default function App() {
       case "compliance": return <Compliance key={req.website + req.city + stateOf(req)} run={r} />;
       case "events": return <CommunityEvents key={req.website + req.neighborhood + req.city + stateOf(req)} run={r} />;
       case "strategy": return <Rewrites rewrites={r.rewrites} />;
-      case "calendar": return <CalendarPage result={r} />;
+      case "calendar": return <ContentCalendar key={planKey(r)} run={r} />;
       case "settings":
         return (
           <InputForm

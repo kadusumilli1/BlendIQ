@@ -1,0 +1,75 @@
+{
+  "request": {
+    "website": "https://juniperstreetcoffee.example",
+    "business_type": "coffee shop",
+    "neighborhood": "East Austin",
+    "city": "Austin",
+    "state": "TX",
+    "voice": {
+      "tone_words": [
+        "warm",
+        "neighborly",
+        "unhurried"
+      ],
+      "sample": "Pull up a chair. Rosa probably already knows your order.",
+      "never_say": [
+        "artisanal",
+        "best in town",
+        "passionate"
+      ],
+      "must_mention": [
+        "Rosa",
+        "since 2014",
+        "Manor Road"
+      ]
+    }
+  },
+  "posts": [
+    {
+      "day": 0,
+      "angle": "Slow mornings",
+      "text": "Grab the porch swing out front and stay as long as you like. The Wi-Fi password is on the chalkboard, so you never have to ask.",
+      "fact": "Front porch swing and Wi-Fi password on the chalkboard.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {
+        "no_never_say": true,
+        "uses_must_mention": false
+      }
+    },
+    {
+      "day": 1,
+      "angle": "Roast day",
+      "text": "It's Tuesday, which means the roaster is running. Stop by Manor Road this morning and watch this week's single-farm Huila beans come out of the 12 lb drum.",
+      "fact": "Single-farm Huila beans, roasted Tuesdays in a visible 12 lb roaster.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {
+        "no_never_say": true,
+        "uses_must_mention": true
+      }
+    },
+    {
+      "day": 3,
+      "angle": "Meet Rosa",
+      "text": "Rosa has run our Manor Road shop since 2014, and she still tastes every batch before it reaches your cup. Say hi next time you're in.",
+      "fact": "Owner Rosa has run the Manor Road shop since 2014 and cups each batch.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {
+        "no_never_say": true,
+        "uses_must_mention": true
+      }
+    },
+    {
+      "day": 6,
+      "angle": "First Friday art",
+      "text": "Our walls change every first Friday. Neighbors hang their work, and the artists keep every dollar of every sale. Who should we feature next month?",
+      "fact": "First Friday local art shows; artists keep all sales.",
+      "source_url": "https://juniperstreetcoffee.example",
+      "badges": {
+        "no_never_say": true,
+        "uses_must_mention": false
+      }
+    }
+  ],
+  "summary": "4 posts, each built on a fact from your site",
+  "source": "sample"
+}

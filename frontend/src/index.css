@@ -282,6 +282,13 @@ blockquote.owner a { color: var(--accent); }
 .agenda li { justify-content: flex-start; align-items: baseline; }
 .agenda li.empty { color: var(--muted); }
 .agenda-date { flex: none; width: 110px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.post { flex: 1; min-width: 0; }
+.post-angle { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.post-text { margin: 0; max-width: 68ch; line-height: 1.55; }
+.post-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.post-foot a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.post-foot a:hover { color: var(--accent); }
+@media (max-width: 640px) { .agenda li { flex-direction: column; gap: 6px; } }
 
 /* ---------- Onboarding & progress ---------- */
 .onboard { min-height: 100vh; display: grid; place-items: center; padding: 40px 16px; background: var(--panel); }

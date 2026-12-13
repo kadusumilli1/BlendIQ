@@ -13,7 +13,7 @@ When a route, pipeline step or contract field changes, update this file and the 
 | Contract | `backend/models.py` = `frontend/src/types.ts` = `data/sample_*.json` | `AnalyzeRequest` (website, business_type, neighborhood, city, state, voice) and every response |
 | Search and read | `backend/tavily_pipeline.py` | Tavily search and extract, all through `_cached()` into `cache/` |
 | Claude | `backend/llm.py: ask_json()` | Every model call; output validated against a Pydantic model |
-| Checks in code | `analyzer.py`, `permits.verify_permits`, `leads`, `events` | Keep only quotes found word for word on the page they cite |
+| Checks in code | `analyzer.py`, `permits.verify_permits`, `leads`, `events`, `content` | Keep only quotes found word for word on the page they cite |
 
 ## Routes and flows
 
@@ -23,6 +23,7 @@ When a route, pipeline step or contract field changes, update this file and the 
 | `POST /api/find-customers` | Find Customers | in parallel: (1) with `business_name`, the owner's own reviews: `leads.reviews_for` (kept only if `is_own_listing`: the review URL spells exactly this name and city, same state) → `find_own` (Claude: complaints to fix, praise to keep) → verify quotes → `own`; (2) per competitor: `reviews_for` (quoted name + city on Yelp, Tripadvisor; same city) → `find_gaps` (Claude) → verify quotes → `add_pitches` (Claude) → `gaps`, `praise` |
 | `POST /api/permits` | Compliance | `permits.search_pages` (`*.gov`, `*.us`; keep `.gov` or `.<state>.us`) → `read_pages` (extract) → `list_permits` (Claude) → `verify_permits` → `PermitsResponse` |
 | `POST /api/permits/ask` | Compliance, "Planning something new?" | same as `/api/permits`, searches about the owner's question |
+| `POST /api/content-plan` | Content Calendar, Overview week strip | `extract_pages` (owner site, cached) → Claude drafts 2 posts per day, each on one site sentence, avoiding the shared lines → `content.pick_posts` keeps the first per day whose fact is on the site, with no never-say word and no repeated fact or wording → `ContentPlanResponse` |
 | `POST /api/events` | Community Events | two searches → extract → Claude lists events → verify quotes → `EventsResponse` |
 | `GET /api/logo` | Topbar business logo | `site_logo.find_logo`: fetch homepage with curl (public hosts only) → best `<link rel=icon>` |
 | `GET /api/sample-*` | Sample workspace | read `data/sample_*.json` |

@@ -1,5 +1,6 @@
-import type { AnalyzeResponse, FindCustomersResponse } from "./types";
+import type { AnalyzeResponse, ContentPlanResponse, FindCustomersResponse } from "./types";
 import { stateOf } from "./states";
+import { nextWeek } from "./components/WeekCalendar";
 
 // The onboarded business lives in this browser only.
 const RUN = "blendiq:run";
@@ -7,6 +8,7 @@ const NAME = "blendiq:name";
 const LEADS = "blendiq:leads";
 const PERMITS_DONE = "blendiq:permits-done";
 const PICTURE = "blendiq:picture";
+const PLAN = "blendiq:content-plan";
 
 export function loadWorkspace(): { run: AnalyzeResponse | null; name: string } {
   try {
@@ -32,6 +34,7 @@ export function clearWorkspace() {
   localStorage.removeItem(LEADS);
   localStorage.removeItem(PERMITS_DONE);
   localStorage.removeItem(PICTURE);
+  localStorage.removeItem(PLAN);
 }
 
 // Leads belong to one analysis: same business, place and competitors. Anything else is stale.
@@ -99,6 +102,30 @@ export function savePicture(website: string, data: string): boolean {
 
 export function clearPicture() {
   localStorage.removeItem(PICTURE);
+}
+
+// Next week's posts belong to one business, voice and week; any change makes them stale.
+export function planKey(run: AnalyzeResponse): string {
+  const r = run.request;
+  return JSON.stringify([r.website, r.business_type, r.neighborhood, r.city, stateOf(r), r.voice, nextWeek()[0].toDateString()]);
+}
+
+export function loadPlan(key: string): ContentPlanResponse | null {
+  try {
+    const raw = localStorage.getItem(PLAN);
+    const saved = raw ? (JSON.parse(raw) as { key: string; plan: ContentPlanResponse }) : null;
+    return saved && saved.key === key ? saved.plan : null;
+  } catch {
+    return null;
+  }
+}
+
+export function savePlan(key: string, plan: ContentPlanResponse) {
+  try {
+    localStorage.setItem(PLAN, JSON.stringify({ key, plan }));
+  } catch {
+    // storage full or disabled: the plan still shows until reload
+  }
 }
 
 export function downloadRun(run: AnalyzeResponse) {
