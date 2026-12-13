@@ -1,0 +1,35 @@
+# BlendIQ code flow
+
+The source for the code flow diagram (`docs/architecture.tldr`, drawn with the tldraw MCP).
+When a route, pipeline step or contract field changes, update this file and the diagram in the same commit.
+
+## Parts
+
+| Part | Where | Role |
+|---|---|---|
+| Browser app | `frontend/src` (React + Vite) | Onboarding form, workspace pages, saves the run in `localStorage` (`storage.ts`) |
+| API client | `frontend/src/api.ts` | One function per route; falls back to bundled `data/sample_*.json` |
+| API server | `backend/main.py` (FastAPI) | Routes below; returns `503` when a key is missing |
+| Contract | `backend/models.py` = `frontend/src/types.ts` = `data/sample_*.json` | `AnalyzeRequest` (website, business_type, neighborhood, city, state, voice) and every response |
+| Search and read | `backend/tavily_pipeline.py` | Tavily search and extract, all through `_cached()` into `cache/` |
+| Claude | `backend/llm.py: ask_json()` | Every model call; output validated against a Pydantic model |
+| Checks in code | `analyzer.py`, `permits.verify_permits`, `leads`, `events` | Keep only quotes found word for word on the page they cite |
+
+## Routes and flows
+
+| Route | Page | Flow |
+|---|---|---|
+| `POST /api/analyze` | Overview, Market Intelligence, Competitors, Strategy | `find_competitors` (search, Claude picks rivals, resolve homepages) → `extract_pages` (owner + rivals) → `analyzer.compare` (shared lines) → `compute_score` → `analyzer.rewrite` (Claude, voice) → `AnalyzeResponse` |
+| `POST /api/find-customers` | Find Customers | per competitor: `leads.reviews_for` (Yelp, Tripadvisor search, same city) → `find_gaps` (Claude) → verify quotes → `add_pitches` (Claude) → `FindCustomersResponse` |
+| `POST /api/permits` | Compliance | `permits.search_pages` (`*.gov`, `*.us`; keep `.gov` or `.<state>.us`) → `read_pages` (extract) → `list_permits` (Claude) → `verify_permits` → `PermitsResponse` |
+| `POST /api/permits/ask` | Compliance, "Planning something new?" | same as `/api/permits`, searches about the owner's question |
+| `POST /api/events` | Community Events | two searches → extract → Claude lists events → verify quotes → `EventsResponse` |
+| `GET /api/logo` | Topbar business logo | `site_logo.find_logo`: fetch homepage with curl (public hosts only) → best `<link rel=icon>` |
+| `GET /api/sample-*` | Sample workspace | read `data/sample_*.json` |
+| `GET /health` | Startup check | whether each key is set, never its value |
+
+## External services
+
+- Tavily: search and extract (key in `.env`).
+- Anthropic Claude: through `ask_json()` only (key in `.env`).
+- Business homepages: read by `site_logo` and `extract_pages`.

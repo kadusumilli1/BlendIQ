@@ -26,6 +26,7 @@ Read `TECH_REQUIREMENTS.md` first. It is the spec.
 - All Claude calls go through `backend/llm.py: ask_json()`.
 - All Tavily calls go through `tavily_pipeline._cached()` so reruns are free.
 - No new dependencies without telling the team.
+- When you change the request flow (a route, a pipeline step, an external service or a contract field), update `docs/ARCHITECTURE.md` and the diagram `docs/architecture.tldr` (drawn with the tldraw MCP) in the same commit.
 
 ## Git
 
